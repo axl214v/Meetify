@@ -9,7 +9,7 @@ function esc(str) {
 
 function fmtDate(ts) {
     if (!ts) return '';
-    return new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return new Date(ts).toLocaleString(I18n.locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 const STATUS_BADGE = { open: 'badge-accent', in_progress: 'badge-warning', closed: '' };
@@ -35,7 +35,7 @@ async function loadTicket() {
     try {
         const res  = await fetch(`${API}/api/support/tickets/${ticketId}`, { credentials: 'include' });
         const data = await res.json();
-        if (!res.ok) { page.innerHTML = `<div class="panel state"><p>${esc(data.error)}</p><a class="btn" href="/support/support.html">Back to support</a></div>`; return; }
+        if (!res.ok) { page.innerHTML = `<div class="panel state"><p>${esc(t(data.error))}</p><a class="btn" href="/support/support.html">${t('Back to support')}</a></div>`; return; }
 
         const { ticket, replies } = data;
         const isAdmin = currentUser.role === 'admin';
@@ -46,11 +46,11 @@ async function loadTicket() {
         const adminActions = isAdmin ? `
             <div class="form-actions">
                 <select class="select" id="statusSelect" style="width:auto;">
-                    <option value="open"        ${ticket.status === 'open'        ? 'selected' : ''}>Open</option>
-                    <option value="in_progress" ${ticket.status === 'in_progress' ? 'selected' : ''}>In progress</option>
-                    <option value="closed"      ${ticket.status === 'closed'      ? 'selected' : ''}>Closed</option>
+                    <option value="open"        ${ticket.status === 'open'        ? 'selected' : ''}>${t('Open')}</option>
+                    <option value="in_progress" ${ticket.status === 'in_progress' ? 'selected' : ''}>${t('In progress')}</option>
+                    <option value="closed"      ${ticket.status === 'closed'      ? 'selected' : ''}>${t('Closed')}</option>
                 </select>
-                <button class="btn btn-danger" id="deleteTicketBtn" type="button">Delete</button>
+                <button class="btn btn-danger" id="deleteTicketBtn" type="button">${t('Delete')}</button>
             </div>
         ` : '';
 
@@ -59,8 +59,8 @@ async function loadTicket() {
                 <div>
                     <h1>${esc(ticket.title)}</h1>
                     <p class="conf-meta" style="margin-top: var(--space-2);">
-                        <span class="badge ${STATUS_BADGE[ticket.status] || ''}">${esc(STATUS_LABEL[ticket.status] || ticket.status)}</span>
-                        <span>${esc(CAT_LABEL[ticket.category] || ticket.category)}</span>
+                        <span class="badge ${STATUS_BADGE[ticket.status] || ''}">${esc(t(STATUS_LABEL[ticket.status] || ticket.status))}</span>
+                        <span>${esc(t(CAT_LABEL[ticket.category] || ticket.category))}</span>
                         <span>#${ticket.id}</span>
                         <span>${esc(ticket.username)}</span>
                         <span>${fmtDate(ticket.created_at)}</span>
@@ -74,13 +74,13 @@ async function loadTicket() {
             </div>
 
             ${isClosed
-                ? `<div class="notice notice-info">This ticket is closed. <a href="/support/support.html">Open a new ticket</a> if you still need help.</div>`
+                ? `<div class="notice notice-info">${t('This ticket is closed.')} <a href="/support/support.html">${t('Open a new ticket')}</a> ${t('if you still need help.')}</div>`
                 : `<div class="panel form-panel">
                     <div class="form-stack">
-                        <div class="field"><label for="replyText">Reply</label><textarea class="textarea" id="replyText" rows="4" placeholder="Write your reply"></textarea></div>
+                        <div class="field"><label for="replyText">${t('Reply')}</label><textarea class="textarea" id="replyText" rows="4" placeholder="${t('Write your reply')}"></textarea></div>
                         <div class="form-actions">
-                            <button class="btn btn-primary" id="sendReply" type="button">Send reply</button>
-                            ${isAdmin ? `<button class="btn" id="sendAndClose" type="button">Send and close</button>` : ''}
+                            <button class="btn btn-primary" id="sendReply" type="button">${t('Send reply')}</button>
+                            ${isAdmin ? `<button class="btn" id="sendAndClose" type="button">${t('Send and close')}</button>` : ''}
                         </div>
                     </div>
                    </div>`
@@ -117,7 +117,7 @@ async function loadTicket() {
         }
 
     } catch (e) {
-        page.innerHTML = `<div class="panel state"><p>Could not load the ticket.</p><a class="btn" href="/support/support.html">Back to support</a></div>`;
+        page.innerHTML = `<div class="panel state"><p>${t('Could not load the ticket.')}</p><a class="btn" href="/support/support.html">${t('Back to support')}</a></div>`;
     }
 }
 
@@ -127,7 +127,7 @@ function renderMessage(r) {
         <article class="panel msg-card ${isAdmin ? 'msg-admin' : ''}">
             <div class="msg-head">
                 <strong>${esc(r.username)}</strong>
-                ${isAdmin ? '<span class="badge badge-accent">Team</span>' : ''}
+                ${isAdmin ? '<span class="badge badge-accent">' + t('Team') + '</span>' : ''}
                 <span class="msg-time">${fmtDate(r.created_at)}</span>
             </div>
             <p class="msg-text">${esc(r.message)}</p>
@@ -146,7 +146,7 @@ async function sendReply() {
     });
     if (!res.ok) {
         const d = await res.json();
-        showNotification(d.error || 'Could not send the reply.', 'error');
+        showNotification(t(d.error || 'Could not send the reply.'), 'error');
     }
 }
 

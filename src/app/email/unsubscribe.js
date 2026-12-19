@@ -30,7 +30,7 @@
             await post(action);
             show(nextState);
         } catch (e) {
-            fail(e.message);
+            fail(t(e.message));
         } finally {
             btn.disabled = false;
         }
@@ -41,6 +41,6 @@
     confirmBtn.addEventListener('click', () => run('unsubscribe', 'Done', confirmBtn));
     resubBtn.addEventListener('click',   () => run('resubscribe', 'Resub', resubBtn));
 
-    if (!token) fail('This link is invalid or has expired.');
+    if (!token) fail(t('This link is invalid or has expired.'));
     else show('Confirm');
 })();

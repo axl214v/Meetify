@@ -112,7 +112,7 @@ document.getElementById('submit')?.addEventListener('click', async function (e) 
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify({ name, email, password })
+            body: JSON.stringify({ name, email, password, lang: I18n.lang })
         });
 
         const result = await response.json();

@@ -14,11 +14,11 @@ function timeAgo(ts) {
     if (!ts) return '';
     const diff = Date.now() - new Date(ts).getTime();
     const m = Math.floor(diff / 60000);
-    if (m < 1) return 'just now';
-    if (m < 60) return `${m}m ago`;
+    if (m < 1) return t('just now');
+    if (m < 60) return t('{n}m ago', { n: m });
     const h = Math.floor(m / 60);
-    if (h < 24) return `${h}h ago`;
-    return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    if (h < 24) return t('{n}h ago', { n: h });
+    return new Date(ts).toLocaleDateString(I18n.locale, { month: 'short', day: 'numeric' });
 }
 
 async function init() {
@@ -71,7 +71,7 @@ async function loadTickets() {
         const items = data.tickets || [];
 
         if (!items.length) {
-            list.innerHTML = `<div class="state"><h3>No tickets yet</h3><p>If something is not working, tell us.</p><div class="state-actions"><a class="btn btn-primary" id="emptyNewBtn" href="#">New ticket</a></div></div>`;
+            list.innerHTML = `<div class="state"><h3>${t('No tickets yet')}</h3><p>${t('If something is not working, tell us.')}</p><div class="state-actions"><a class="btn btn-primary" id="emptyNewBtn" href="#">${t('New ticket')}</a></div></div>`;
             document.getElementById('emptyNewBtn')?.addEventListener('click', e => {
                 e.preventDefault();
                 document.getElementById('btnNewTicket').click();
@@ -79,23 +79,23 @@ async function loadTickets() {
             return;
         }
 
-        list.innerHTML = items.map(t => `
-            <a class="conf-row ticket-row" href="/support/ticket.html?id=${t.id}">
+        list.innerHTML = items.map(tk => `
+            <a class="conf-row ticket-row" href="/support/ticket.html?id=${tk.id}">
                 <div class="conf-main">
                     <div class="conf-title">
-                        <h3>${esc(t.title)}</h3>
-                        <span class="badge ${STATUS_BADGE[t.status] || ''}">${esc(STATUS_LABEL[t.status] || t.status)}</span>
+                        <h3>${esc(tk.title)}</h3>
+                        <span class="badge ${STATUS_BADGE[tk.status] || ''}">${esc(t(STATUS_LABEL[tk.status] || tk.status))}</span>
                     </div>
                     <div class="conf-meta">
-                        <span>${esc(CAT_LABEL[t.category] || t.category)}</span>
-                        <span>${timeAgo(t.updated_at)}</span>
-                        <span>${t.reply_count} ${t.reply_count === 1 ? 'reply' : 'replies'}</span>
+                        <span>${esc(t(CAT_LABEL[tk.category] || tk.category))}</span>
+                        <span>${timeAgo(tk.updated_at)}</span>
+                        <span>${tn(tk.reply_count, '1 reply', '{n} replies')}</span>
                     </div>
                 </div>
             </a>
         `).join('');
     } catch {
-        list.innerHTML = '<div class="state"><p>Could not load tickets. Try again later.</p></div>';
+        list.innerHTML = `<div class="state"><p>${t('Could not load tickets. Try again later.')}</p></div>`;
     }
 }
 
@@ -105,11 +105,11 @@ async function doCreateTicket() {
     const message  = document.getElementById('fMessage').value.trim();
     const btn      = document.getElementById('btnSubmitForm');
 
-    if (!title)   { showNotification('Add a title.', 'error'); return; }
-    if (!message) { showNotification('Add a message.', 'error'); return; }
+    if (!title)   { showNotification(t('Add a title.'), 'error'); return; }
+    if (!message) { showNotification(t('Add a message.'), 'error'); return; }
 
     btn.disabled = true;
-    btn.textContent = 'Submitting...';
+    btn.textContent = t('Submitting...');
     try {
         const res  = await fetch(API + '/api/support/tickets', {
             method:      'POST',
@@ -118,13 +118,13 @@ async function doCreateTicket() {
             body:        JSON.stringify({ title, category, message })
         });
         const data = await res.json();
-        if (!res.ok) { showNotification(data.error || 'Could not create the ticket.', 'error'); return; }
+        if (!res.ok) { showNotification(t(data.error || 'Could not create the ticket.'), 'error'); return; }
         window.location.href = `/support/ticket.html?id=${data.ticketId}`;
     } catch {
-        showNotification('Network error. Try again.', 'error');
+        showNotification(t('Network error. Try again.'), 'error');
     } finally {
         btn.disabled = false;
-        btn.textContent = 'Submit Ticket';
+        btn.textContent = t('Submit ticket');
     }
 }
 

@@ -86,3 +86,6 @@ a.link-row:hover { background: var(--surface-2); color: inherit; }
 /* "What we keep": name and period, one under the other */
 .prose dt { font-weight: 600; color: var(--text); margin-top: var(--space-4); }
 .prose dd { margin: var(--space-1) 0 0; }
+
+/* A note that only the Russian page shows (translated legal texts) */
+html:not([lang="ru"]) .ru-only { display: none; }

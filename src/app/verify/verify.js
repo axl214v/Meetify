@@ -28,15 +28,15 @@
             line.appendChild(node);
             d.appendChild(line);
         };
-        const code = (t) => { const c = document.createElement('code'); c.textContent = t; return c; };
-        add('Release', code(manifest.version));
+        const code = (text) => { const c = document.createElement('code'); c.textContent = text; return c; };
+        add(t('Release'), code(manifest.version));
         const link = document.createElement('a');
         link.href = REPO_COMMIT_URL + encodeURIComponent(manifest.commit);
         link.target = '_blank';
         link.rel = 'noopener';
         link.textContent = String(manifest.commit).slice(0, 12);
-        add('Commit', link);
-        add('Manifest SHA-256', code(manifestHash));
+        add(t('Commit'), link);
+        add(t('Manifest SHA-256'), code(manifestHash));
     }
 
     function showProblems(problems) {
@@ -62,12 +62,12 @@
             const td2 = document.createElement('td'); td2.textContent = fmtSize(f.size);
             const td3 = document.createElement('td');
             const r = results.get(f.path);
-            td3.textContent = r && r.ok ? 'matches' : 'differs';
+            td3.textContent = r && r.ok ? t('matches') : t('differs');
             td3.className = r && r.ok ? 'r-ok' : 'r-bad';
             tr.append(td1, td2, td3);
             body.appendChild(tr);
         }
-        $('vAllSummary').textContent = `All ${files.length} files`;
+        $('vAllSummary').textContent = t('All {n} files', { n: files.length });
         $('vAll').hidden = false;
     }
 
@@ -78,7 +78,7 @@
         $('vAdminNote').hidden = true;
         $('vBar').hidden = true;
         $('vDetail').textContent = '';
-        setState('loading', 'Loading the list of files…');
+        setState('loading', t('Loading the list of files…'));
 
         let manifest, manifestHash;
         try {
@@ -89,14 +89,14 @@
             manifest = JSON.parse(new TextDecoder().decode(raw));
             if (!manifest || !Array.isArray(manifest.files)) throw new Error('not a manifest');
         } catch (e) {
-            setState('error', 'The list of files could not be loaded.');
-            $('vDetail').textContent = `Reason: ${e.message}. Check your connection and try again.`;
+            setState('error', t('The list of files could not be loaded.'));
+            $('vDetail').textContent = t('Reason: {reason}. Check your connection and try again.', { reason: e.message });
             $('vRun').hidden = false;
             return;
         }
         if (!(window.crypto && crypto.subtle)) {
-            setState('error', 'Your browser cannot compute hashes here.');
-            $('vDetail').textContent = 'This page needs a secure connection (https) and a current browser. You can use the script described below instead.';
+            setState('error', t('Your browser cannot compute hashes here.'));
+            $('vDetail').textContent = t('This page needs a secure connection (https) and a current browser. You can use the script described below instead.');
             return;
         }
 
@@ -107,7 +107,7 @@
         const problems = [];
         let done = 0, next = 0;
         $('vBar').hidden = false;
-        setState('checking', `Checking 0 of ${files.length} files…`);
+        setState('checking', t('Checking {done} of {total} files…', { done: 0, total: files.length }));
 
         async function worker() {
             while (next < files.length) {
@@ -116,7 +116,7 @@
                     const res = await fetch(urlOf(f.path), { cache: 'no-store', redirect: 'manual' });
                     if (res.status !== 200) {
                         results.set(f.path, { ok: false });
-                        problems.push({ path: f.path, detail: `the site answered HTTP ${res.status || 'redirect'} instead of the file` });
+                        problems.push({ path: f.path, detail: t('the site answered HTTP {status} instead of the file', { status: res.status || 'redirect' }) });
                     } else {
                         const buf = await res.arrayBuffer();
                         const got = await sha256(buf);
@@ -124,18 +124,18 @@
                         results.set(f.path, { ok });
                         if (!ok) {
                             const sizeNote = buf.byteLength !== f.size
-                                ? `size ${buf.byteLength} B, expected ${f.size} B (something may rewrite files on the way)`
-                                : 'same size, different content';
-                            problems.push({ path: f.path, detail: `${sizeNote}; hash ${got.slice(0, 12)}…, expected ${f.sha256.slice(0, 12)}…` });
+                                ? t('size {got} B, expected {want} B (something may rewrite files on the way)', { got: buf.byteLength, want: f.size })
+                                : t('same size, different content');
+                            problems.push({ path: f.path, detail: t('{note}; hash {got}…, expected {want}…', { note: sizeNote, got: got.slice(0, 12), want: f.sha256.slice(0, 12) }) });
                         }
                     }
                 } catch (e) {
                     results.set(f.path, { ok: false });
-                    problems.push({ path: f.path, detail: `could not be downloaded (${e.message})` });
+                    problems.push({ path: f.path, detail: t('could not be downloaded ({reason})', { reason: e.message }) });
                 }
                 done++;
                 $('vBarFill').style.width = `${Math.round((done / files.length) * 100)}%`;
-                $('vHeadline').textContent = `Checking ${done} of ${files.length} files…`;
+                $('vHeadline').textContent = t('Checking {done} of {total} files…', { done, total: files.length });
             }
         }
         await Promise.all(Array.from({ length: Math.min(CONCURRENCY, files.length) }, worker));
@@ -145,13 +145,13 @@
         showProblems(problems);
         showRows(files, results);
         if (adminCount > 0) {
-            $('vAdminNote').textContent = `${adminCount} files of the admin area are behind a login and are not checked here. Their hashes are in the list.`;
+            $('vAdminNote').textContent = t('{n} files of the admin area are behind a login and are not checked here. Their hashes are in the list.', { n: adminCount });
             $('vAdminNote').hidden = false;
         }
         if (problems.length === 0) {
-            setState('ok', `All ${files.length} files match release ${manifest.version}.`);
+            setState('ok', t('All {n} files match release {version}.', { n: files.length, version: manifest.version }));
         } else {
-            setState('bad', `${problems.length} of ${files.length} files differ from the published list.`);
+            setState('bad', t('{bad} of {total} files differ from the published list.', { bad: problems.length, total: files.length }));
             $('vAll').open = false;
         }
         $('vRun').hidden = false;

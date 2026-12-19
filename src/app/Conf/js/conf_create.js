@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!maxInput) return;
         const cap = getMode() === 'p2p' ? P2P_MAX : SFU_MAX;
         maxInput.max = cap;
-        maxInput.placeholder = `Max ${cap} (leave empty for default)`;
+        maxInput.placeholder = t('Max {n} (leave empty for default)', { n: cap });
         if (maxInput.value && parseInt(maxInput.value) > cap) maxInput.value = cap;
     }
     applyModeCap();
@@ -98,39 +98,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Validation
         if (!name) {
-            showNotification('Please enter a conference name', 'error');
+            showNotification(t('Please enter a conference name'), 'error');
             nameInput.classList.add('error');
             nameInput.focus();
             return;
         }
 
         if (name.length > 255) {
-            showNotification('Name must be less than 255 characters', 'error');
+            showNotification(t('Name must be less than 255 characters'), 'error');
             nameInput.classList.add('error');
             return;
         }
 
         if (description && description.length > 1000) {
-            showNotification('Description must be less than 1000 characters', 'error');
+            showNotification(t('Description must be less than 1000 characters'), 'error');
             descriptionInput.classList.add('error');
             return;
         }
 
         if (requirePassword && !password) {
-            showNotification('Please enter a conference password', 'error');
+            showNotification(t('Please enter a conference password'), 'error');
             passwordInput.classList.add('error');
             return;
         }
 
         const cap = mode === 'p2p' ? P2P_MAX : SFU_MAX;
         if (maxParticipants !== null && (maxParticipants < 2 || maxParticipants > cap)) {
-            showNotification(`Max participants must be between 2 and ${cap}`, 'error');
+            showNotification(t('Max participants must be between 2 and {n}', { n: cap }), 'error');
             maxParticipantsInput.classList.add('error');
             return;
         }
 
         if (startTime && endTime && new Date(startTime) >= new Date(endTime)) {
-            showNotification('End time must be after start time', 'error');
+            showNotification(t('End time must be after start time'), 'error');
             endTimeInput.classList.add('error');
             return;
         }
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.disabled = true;
         submitBtn.classList.add('loading');
         const originalText = submitBtn.textContent;
-        submitBtn.textContent = 'Creating...';
+        submitBtn.textContent = t('Creating...');
 
         try {
             const response = await fetch(`${API_BASE}/api/conferences`, {
@@ -162,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     conferenceInfo.style.display = 'block';
                 }
 
-                showNotification(`Conference created! ID: ${data.conference.id}`, 'success', 4000);
+                showNotification(t('Conference created! ID: {id}', { id: data.conference.id }), 'success', 4000);
 
                 setTimeout(() => {
                     window.location.href = 'conf.html';
@@ -172,12 +172,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const errors = data.errors || [data.message];
                 showNotification(errors.join(' · '), 'error');
             } else {
-                showNotification(data.message || 'Failed to create conference', 'error');
+                showNotification(t(data.message || 'Failed to create conference'), 'error');
             }
 
         } catch (error) {
             console.error('Create conference error:', error);
-            showNotification('Network error. Please check your connection.', 'error');
+            showNotification(t('Network error. Please check your connection.'), 'error');
         } finally {
             submitBtn.disabled = false;
             submitBtn.classList.remove('loading');
@@ -191,7 +191,7 @@ function copyConferenceId() {
     if (!conferenceId) return;
 
     navigator.clipboard.writeText(conferenceId)
-        .then(() => showNotification('Conference ID copied!', 'success', 2000))
+        .then(() => showNotification(t('Conference ID copied!'), 'success', 2000))
         .catch(() => {
             const input = document.createElement('input');
             input.value = conferenceId;
@@ -199,6 +199,6 @@ function copyConferenceId() {
             input.select();
             document.execCommand('copy');
             document.body.removeChild(input);
-            showNotification('Conference ID copied!', 'success', 2000);
+            showNotification(t('Conference ID copied!'), 'success', 2000);
         });
 }

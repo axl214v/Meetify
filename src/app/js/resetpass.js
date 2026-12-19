@@ -41,7 +41,7 @@ document.getElementById('submitBtn')?.addEventListener('click', async function (
         const response = await fetch(`${API_BASE}/api/auth/forgot-password`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email })
+            body: JSON.stringify({ email, lang: I18n.lang })
         });
 
         const data = await response.json();

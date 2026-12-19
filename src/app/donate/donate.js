@@ -13,7 +13,7 @@ function urlHost(url) {
 function renderGrid(containerId, links) {
     const el = document.getElementById(containerId);
     if (!links.length) {
-        el.innerHTML = `<p class="muted-pad">Nothing here yet.</p>`;
+        el.innerHTML = `<p class="muted-pad">${t('Nothing here yet.')}</p>`;
         return;
     }
     el.innerHTML = links.map(l => `
@@ -41,9 +41,9 @@ async function loadLinks() {
         if (!donate.length) document.getElementById('section-donate').style.display = 'none';
         if (!crypto.length) document.getElementById('section-crypto').style.display = 'none';
     } catch {
-        document.getElementById('donate-grid').innerHTML = '<p class="muted-pad">Could not load. Try again later.</p>';
-        document.getElementById('social-grid').innerHTML = '<p class="muted-pad">Could not load. Try again later.</p>';
-        document.getElementById('crypto-grid').innerHTML = '<p class="muted-pad">Could not load. Try again later.</p>';
+        document.getElementById('donate-grid').innerHTML = `<p class="muted-pad">${t('Could not load. Try again later.')}</p>`;
+        document.getElementById('social-grid').innerHTML = `<p class="muted-pad">${t('Could not load. Try again later.')}</p>`;
+        document.getElementById('crypto-grid').innerHTML = `<p class="muted-pad">${t('Could not load. Try again later.')}</p>`;
     }
 }
 
@@ -54,7 +54,7 @@ function renderCrypto(containerId, items) {
     cryptoItems = items;
     const el = document.getElementById(containerId);
     if (!items.length) {
-        el.innerHTML = `<p class="muted-pad">Nothing here yet.</p>`;
+        el.innerHTML = `<p class="muted-pad">${t('Nothing here yet.')}</p>`;
         return;
     }
     el.innerHTML = items.map((c, i) => `
@@ -65,8 +65,8 @@ function renderCrypto(containerId, items) {
             </div>
             <div class="crypto-addr">${esc(c.address)}</div>
             <div class="crypto-actions">
-                <button class="btn btn-sm" data-copy="${i}" type="button">Copy</button>
-                <button class="btn btn-sm" data-qr="${i}" type="button">QR code</button>
+                <button class="btn btn-sm" data-copy="${i}" type="button">${t('Copy')}</button>
+                <button class="btn btn-sm" data-qr="${i}" type="button">${t('QR code')}</button>
             </div>
         </div>
     `).join('');
@@ -81,7 +81,7 @@ function copyText(text, btn) {
     const done = () => {
         if (!btn) return;
         const old = btn.innerHTML;
-        btn.textContent = 'Copied';
+        btn.textContent = t('Copied');
         setTimeout(() => { btn.innerHTML = old; }, 1600);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -116,7 +116,7 @@ function openQR(item) {
         qr.make();
         holder.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
     } catch (e) {
-        holder.innerHTML = '<span style="font-size:12px;color:#555;">QR error</span>';
+        holder.innerHTML = '<span style="font-size:12px;color:#555;">' + t('QR error') + '</span>';
     }
 
     const copyBtn = document.getElementById('qrCopy');

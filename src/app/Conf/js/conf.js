@@ -128,7 +128,7 @@ async function loadConferences() {
         console.error('Load conferences error:', error);
         loadingIndicator.style.display = 'none';
         emptyState.style.display = 'flex';
-        showNotification('Failed to load conferences. Please try again.', 'error');
+        showNotification(t('Failed to load conferences. Please try again.'), 'error');
     }
 }
 
@@ -157,26 +157,26 @@ function createConferenceCard(conf) {
         <div class="conf-main">
             <div class="conf-title">
                 <h3>${escapeHtml(conf.name)}</h3>
-                <span class="badge ${STATUS_BADGE[status] || ''}">${status}</span>
-                ${isHost ? '<span class="badge badge-accent">Host</span>' : ''}
-                ${conf.hasPassword ? '<span class="badge">Password</span>' : ''}
+                <span class="badge ${STATUS_BADGE[status] || ''}">${t(status)}</span>
+                ${isHost ? '<span class="badge badge-accent">' + t('Host') + '</span>' : ''}
+                ${conf.hasPassword ? '<span class="badge">' + t('Password') + '</span>' : ''}
             </div>
             ${conf.description ? `<p class="conf-desc">${escapeHtml(conf.description)}</p>` : ''}
             <div class="conf-meta">
-                ${isHost ? `<span>ID <span class="mono">${conf.id}</span></span>` : `<span>Host ${host}</span>`}
-                <span>${participantText} people</span>
+                ${isHost ? `<span>ID <span class="mono">${conf.id}</span></span>` : `<span>${t('Host {name}', { name: host })}</span>`}
+                <span>${tn(maxParticipants || participantCount, '1 person', '{n} people', { n: participantText })}</span>
                 ${conf.start_time ? `<span>${formatDate(conf.start_time)}</span>` : ''}
             </div>
-            ${conf.removeAfter ? `<p class="conf-desc conf-expiry">Not used for a long time: it will be removed after ${formatMonth(conf.removeAfter)}.
-                <button onclick="keepConference(${conf.id}, this)" class="btn btn-sm" type="button">Keep</button></p>` : ''}
+            ${conf.removeAfter ? `<p class="conf-desc conf-expiry">${t('Not used for a long time: it will be removed after {month}.', { month: formatMonth(conf.removeAfter) })}
+                <button onclick="keepConference(${conf.id}, this)" class="btn btn-sm" type="button">${t('Keep')}</button></p>` : ''}
         </div>
         <div class="conf-actions">
-            <button onclick="copyInviteLink(${conf.id}, this)" class="btn btn-sm" type="button" title="Copy invite link">Copy link</button>
+            <button onclick="copyInviteLink(${conf.id}, this)" class="btn btn-sm" type="button" title="${t('Copy invite link')}">${t('Copy link')}</button>
             ${isHost ? `
-                <button onclick="editConference(${conf.id})" class="btn btn-sm" type="button">Edit</button>
-                <button onclick="deleteConference(${conf.id})" class="btn btn-danger btn-sm" type="button">Delete</button>
+                <button onclick="editConference(${conf.id})" class="btn btn-sm" type="button">${t('Edit')}</button>
+                <button onclick="deleteConference(${conf.id})" class="btn btn-danger btn-sm" type="button">${t('Delete')}</button>
             ` : `
-                <button onclick="joinConference(${conf.id}, ${!!conf.hasPassword})" class="btn btn-primary btn-sm" type="button">Join</button>
+                <button onclick="joinConference(${conf.id}, ${!!conf.hasPassword})" class="btn btn-primary btn-sm" type="button">${t('Join')}</button>
             `}
         </div>
     `;
@@ -186,7 +186,7 @@ function createConferenceCard(conf) {
 
 // 'YYYY-MM' -> "September 2027"
 function formatMonth(month) {
-    return new Date(`${month}-15T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+    return new Date(`${month}-15T00:00:00Z`).toLocaleDateString(I18n.locale, { year: 'numeric', month: 'long', timeZone: 'UTC' });
 }
 
 // The host keeps an unused room for another full period
@@ -216,10 +216,10 @@ function formatDate(dateString) {
     const date = new Date(dateString);
     const now  = new Date();
     if (date.toDateString() === now.toDateString())
-        return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        return date.toLocaleTimeString(I18n.locale, { hour: '2-digit', minute: '2-digit' });
     if (date.getFullYear() === now.getFullYear())
-        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        return date.toLocaleDateString(I18n.locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleDateString(I18n.locale, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 
@@ -228,7 +228,7 @@ function formatDate(dateString) {
 function updatePagination(maxPage) {
     document.getElementById('prevPage').disabled = currentPage === 1;
     document.getElementById('nextPage').disabled = currentPage === maxPage;
-    document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${maxPage}`;
+    document.getElementById('pageInfo').textContent = t('Page {page} of {total}', { page: currentPage, total: maxPage });
 }
 
 // Invite link points at the join page; it never carries the room password.
@@ -238,10 +238,10 @@ async function copyInviteLink(conferenceId, btn) {
     try {
         await navigator.clipboard.writeText(link);
         const label = btn.textContent;
-        btn.textContent = 'Copied';
+        btn.textContent = t('Copied');
         setTimeout(() => { btn.textContent = label; }, 1500);
     } catch {
-        window.prompt('Copy the invite link:', link);
+        window.prompt(t('Copy the invite link:'), link);
     }
 }
 
@@ -251,7 +251,7 @@ async function startInstantRoom() {
     const btn = document.getElementById('instantBtn');
     btn.disabled = true;
     const label = btn.textContent;
-    btn.textContent = 'Starting...';
+    btn.textContent = t('Starting...');
     try {
         const name = currentUserName ? `${currentUserName}'s room` : 'Quick call';
         const response = await fetch(`${API_BASE}/api/conferences`, {
@@ -265,10 +265,10 @@ async function startInstantRoom() {
             window.location.href = `/Conf/pages/conf_room.html?id=${data.conference.id}`;
             return;
         }
-        showNotification(data.error || (data.errors && data.errors.join(' · ')) || data.message || 'Could not start a call', 'error');
+        showNotification(t(data.error || (data.errors && data.errors.join(' · ')) || data.message || 'Could not start a call'), 'error');
     } catch (error) {
         console.error('Instant room error:', error);
-        showNotification('Network error. Please try again.', 'error');
+        showNotification(t('Network error. Please try again.'), 'error');
     }
     btn.disabled = false;
     btn.textContent = label;
@@ -299,13 +299,13 @@ async function joinConference(conferenceId, requiresPassword = false) {
             // Пароль нужен но не был введён — повторить
             joinConference(conferenceId, true);
         } else if (response.status === 403) {
-            showNotification('Incorrect password', 'error');
+            showNotification(t('Incorrect password'), 'error');
         } else {
-            showNotification(data.message || 'Failed to join conference', 'error');
+            showNotification(t(data.message || 'Failed to join conference'), 'error');
         }
     } catch (error) {
         console.error('Join conference error:', error);
-        showNotification('Network error. Please try again.', 'error');
+        showNotification(t('Network error. Please try again.'), 'error');
     }
 }
 
@@ -317,12 +317,12 @@ function showPasswordPrompt() {
         overlay.className = 'mf-backdrop';
         overlay.innerHTML = `
             <div class="mf-dialog" role="dialog" aria-modal="true" aria-labelledby="mfPassTitle">
-                <h3 id="mfPassTitle">Room password</h3>
-                <p>This room is protected. Enter the password to join.</p>
-                <input id="confPasswordInput" type="password" placeholder="Password" autocomplete="off">
+                <h3 id="mfPassTitle">${t('Room password')}</h3>
+                <p>${t('This room is protected. Enter the password to join.')}</p>
+                <input id="confPasswordInput" type="password" placeholder="${t('Password')}" autocomplete="off">
                 <div class="mf-actions">
-                    <button class="mf-btn" id="confPassCancel" type="button">Cancel</button>
-                    <button class="mf-btn primary" id="confPassConfirm" type="button">Join</button>
+                    <button class="mf-btn" id="confPassCancel" type="button">${t('Cancel')}</button>
+                    <button class="mf-btn primary" id="confPassConfirm" type="button">${t('Join')}</button>
                 </div>
             </div>
         `;
@@ -368,7 +368,7 @@ async function editConference(conferenceId) {
         document.getElementById('editModal').style.display = 'grid';
     } catch (err) {
         console.error('editConference error:', err);
-        showNotification('Failed to load conference data.', 'error');
+        showNotification(t('Failed to load conference data.'), 'error');
     }
 }
 
@@ -396,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const id = document.getElementById('editConfId').value;
         const submitBtn = document.getElementById('editSubmitBtn');
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Saving…';
+        submitBtn.textContent = t('Saving…');
 
         const body = {
             name: document.getElementById('editName').value.trim(),
@@ -425,18 +425,18 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const data = await response.json();
             if (response.ok) {
-                showNotification('Conference updated', 'success');
+                showNotification(t('Conference updated'), 'success');
                 closeEditModal();
                 loadConferences();
             } else {
-                showNotification(data.message || 'Failed to update conference', 'error');
+                showNotification(t(data.message || 'Failed to update conference'), 'error');
             }
         } catch (err) {
             console.error('Update conference error:', err);
-            showNotification('Network error. Please try again.', 'error');
+            showNotification(t('Network error. Please try again.'), 'error');
         } finally {
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Save Changes';
+            submitBtn.textContent = t('Save changes');
         }
     });
 
@@ -449,7 +449,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Delete conference
 async function deleteConference(conferenceId) {
     // Custom confirm toast — show inline confirm instead of native dialog
-    const confirmed = await showConfirm('Delete this conference? This cannot be undone.');
+    const confirmed = await showConfirm(t('Delete this conference? This cannot be undone.'));
     if (!confirmed) return;
 
     try {
@@ -461,13 +461,13 @@ async function deleteConference(conferenceId) {
         const data = await response.json();
 
         if (response.ok) {
-            showNotification(data.message || 'Conference deleted', 'success');
+            showNotification(t(data.message || 'Conference deleted'), 'success');
             loadConferences();
         } else {
-            showNotification(data.message || 'Failed to delete conference', 'error');
+            showNotification(t(data.message || 'Failed to delete conference'), 'error');
         }
     } catch (error) {
         console.error('Delete conference error:', error);
-        showNotification('Network error. Please try again.', 'error');
+        showNotification(t('Network error. Please try again.'), 'error');
     }
 }

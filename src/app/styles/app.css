@@ -98,6 +98,10 @@ body { min-height: 100vh; display: flex; flex-direction: column; }
     .topbar-nav { gap: var(--space-3); min-width: 0; overflow-x: auto; scrollbar-width: none; }
     .topbar-nav::-webkit-scrollbar { display: none; }
     .topbar-nav .nav-link:nth-child(n+3) { display: none; }
+    /* Russian words are longer: smaller and tighter, so both links stay whole at 360px */
+    html[lang="ru"] .topbar-inner { gap: var(--space-1); }
+    html[lang="ru"] .topbar-nav { gap: var(--space-2); }
+    html[lang="ru"] .topbar-nav .nav-link { font-size: 0.75rem; }
 }
 
 /* Profile */

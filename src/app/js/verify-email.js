@@ -59,7 +59,7 @@ document.getElementById('resendBtn').addEventListener('click', async () => {
         const res  = await fetch(`${API}/api/auth/resend-verification`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email })
+            body: JSON.stringify({ email, lang: I18n.lang })
         });
         const data = await res.json();
 

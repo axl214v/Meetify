@@ -23,10 +23,10 @@
         e.preventDefault();
         showError('');
         const message = document.getElementById('fbMessage').value.trim();
-        if (message.length < 3) { showError('Please write a few words.'); return; }
+        if (message.length < 3) { showError(t('Please write a few words.')); return; }
 
         submit.disabled = true;
-        submit.textContent = 'Sending...';
+        submit.textContent = t('Sending...');
         try {
             const res = await fetch('/api/feedback', {
                 method: 'POST',
@@ -47,9 +47,9 @@
             form.hidden = true;
             done.hidden = false;
         } catch (ex) {
-            showError(ex.message);
+            showError(t(ex.message));
             submit.disabled = false;
-            submit.textContent = 'Send feedback';
+            submit.textContent = t('Send feedback');
         }
     });
 })();

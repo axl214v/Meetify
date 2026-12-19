@@ -66,7 +66,7 @@ async function loadStats() {
     document.getElementById('statAttended').textContent = s.conferencesAttended;
     document.getElementById('statTotal').textContent    = s.totalConferences;
     document.getElementById('statSince').textContent    = s.memberSince
-        ? new Date(s.memberSince).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+        ? new Date(s.memberSince).toLocaleDateString(I18n.locale, { month: 'short', year: 'numeric' })
         : '—';
 }
 
@@ -75,7 +75,7 @@ async function loadStats() {
 // ============================================
 
 async function deleteHistory() {
-    const sure = await showConfirm('Delete your room history? Rooms you do not host leave your list.', 'Delete', 'danger');
+    const sure = await showConfirm(t('Delete your room history? Rooms you do not host leave your list.'), t('Delete'), 'danger');
     if (!sure) return;
     const button = document.getElementById('deleteHistoryBtn');
     button.disabled = true;
@@ -87,7 +87,7 @@ async function deleteHistory() {
         await loadStats();
         await loadHistory();
     } catch {
-        showToast('Could not delete the history', 'error');
+        showToast(t('Could not delete the history'), 'error');
     } finally {
         button.disabled = false;
     }
@@ -104,7 +104,7 @@ async function loadBlocked() {
         const res = await fetch(`${API_BASE}/api/users/blocks`, { credentials: 'include' });
         if (!res.ok) throw new Error('Failed');
         const { blocked = [] } = await res.json();
-        if (!blocked.length) return empty('Nobody is blocked');
+        if (!blocked.length) return empty(t('Nobody is blocked'));
 
         list.innerHTML = '';
         for (const person of blocked) {
@@ -116,7 +116,7 @@ async function loadBlocked() {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'btn btn-sm';
-            button.textContent = 'Unblock';
+            button.textContent = t('Unblock');
             button.addEventListener('click', async () => {
                 button.disabled = true;
                 const r = await fetch(`${API_BASE}/api/users/blocks/${Number(person.id)}`, { method: 'DELETE', credentials: 'include' }).catch(() => null);
@@ -127,7 +127,7 @@ async function loadBlocked() {
             list.appendChild(row);
         }
     } catch {
-        empty('Could not load the list');
+        empty(t('Could not load the list'));
     }
 }
 
@@ -137,7 +137,7 @@ async function loadBlocked() {
 
 async function loadHistory() {
     const list = document.getElementById('historyList');
-    list.innerHTML = '<div class="history-empty">Loading...</div>';
+    list.innerHTML = '<div class="history-empty">' + t('Loading...') + '</div>';
 
     try {
         const role = currentHistoryRole === 'all' ? '' : `?role=${currentHistoryRole}`;
@@ -147,14 +147,14 @@ async function loadHistory() {
         const { conferences = [] } = await res.json();
 
         if (conferences.length === 0) {
-            list.innerHTML = '<div class="history-empty">No conferences yet</div>';
+            list.innerHTML = '<div class="history-empty">' + t('No conferences yet') + '</div>';
             return;
         }
 
         list.innerHTML = conferences.map(conf => {
             const isHost = conf.host_id === currentUser.id;
             const date   = conf.created_at
-                ? new Date(conf.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
+                ? new Date(conf.created_at).toLocaleDateString(I18n.locale, { day: 'numeric', month: 'short', year: 'numeric' })
                 : '—';
             const status = getStatus(conf);
 
@@ -162,18 +162,18 @@ async function loadHistory() {
                 <div class="history-item">
                     <div class="history-item-info">
                         <div class="history-item-name">${escapeHtml(conf.name)}</div>
-                        <div class="history-item-meta">${date} · ${conf.participant_count || 0} participants</div>
+                        <div class="history-item-meta">${date} · ${tn(conf.participant_count || 0, '1 participant', '{n} participants')}</div>
                     </div>
                     <div class="history-item-badges">
-                        ${isHost ? '<span class="badge badge-accent">Host</span>' : ''}
-                        <span class="badge ${ {Active:'badge-success',Scheduled:'badge-accent'}[status] || '' }">${status}</span>
+                        ${isHost ? '<span class="badge badge-accent">' + t('Host') + '</span>' : ''}
+                        <span class="badge ${ {Active:'badge-success',Scheduled:'badge-accent'}[status] || '' }">${t(status)}</span>
                     </div>
                 </div>
             `;
         }).join('');
 
     } catch (err) {
-        list.innerHTML = '<div class="history-empty">Failed to load history</div>';
+        list.innerHTML = '<div class="history-empty">' + t('Failed to load history') + '</div>';
     }
 }
 
@@ -196,7 +196,7 @@ function setupEventListeners() {
     document.getElementById('avatarInput').addEventListener('change', uploadAvatar);
 
     document.getElementById('removeAvatarBtn').addEventListener('click', async () => {
-        const confirmed = await showConfirm('Remove your profile photo?', 'Remove', 'danger');
+        const confirmed = await showConfirm(t('Remove your profile photo?'), t('Remove'), 'danger');
         if (confirmed) removeAvatar();
     });
 
@@ -237,10 +237,10 @@ async function saveProfile() {
     const username = document.getElementById('inputName').value.trim();
     const btn = document.getElementById('saveProfileBtn');
 
-    if (!username) { showMsg('profileMsg', 'Name cannot be empty', 'error'); return; }
+    if (!username) { showMsg('profileMsg', t('Name cannot be empty'), 'error'); return; }
 
     btn.disabled = true;
-    btn.textContent = 'Saving...';
+    btn.textContent = t('Saving...');
 
     try {
         const res  = await fetch(`${API_BASE}/api/users/profile`, {
@@ -255,13 +255,13 @@ async function saveProfile() {
             currentUser.username = data.user.username;
             document.getElementById('profileName').textContent    = data.user.username;
             document.getElementById('avatarInitials').textContent = getInitials(data.user.username);
-            showMsg('profileMsg', 'Profile updated', 'success');
-            showToast('Profile updated', 'success', 2500);
+            showMsg('profileMsg', t('Profile updated'), 'success');
+            showToast(t('Profile updated'), 'success', 2500);
         } else {
-            showMsg('profileMsg', data.message || 'Failed to update', 'error');
+            showMsg('profileMsg', t(data.message || 'Failed to update'), 'error');
         }
-    } catch { showMsg('profileMsg', 'Network error', 'error'); }
-    finally  { btn.disabled = false; btn.textContent = 'Save changes'; }
+    } catch { showMsg('profileMsg', t('Network error'), 'error'); }
+    finally  { btn.disabled = false; btn.textContent = t('Save changes'); }
 }
 
 // ============================================
@@ -275,17 +275,17 @@ async function changePassword() {
     const btn             = document.getElementById('changePasswordBtn');
 
     if (!currentPassword || !newPassword || !confirmPassword) {
-        showMsg('passwordMsg', 'Please fill in all fields', 'error'); return;
+        showMsg('passwordMsg', t('Please fill in all fields'), 'error'); return;
     }
     if (newPassword.length < 8) {
-        showMsg('passwordMsg', 'New password must be at least 8 characters', 'error'); return;
+        showMsg('passwordMsg', t('New password must be at least 8 characters'), 'error'); return;
     }
     if (newPassword !== confirmPassword) {
-        showMsg('passwordMsg', 'Passwords do not match', 'error'); return;
+        showMsg('passwordMsg', t('Passwords do not match'), 'error'); return;
     }
 
     btn.disabled = true;
-    btn.textContent = 'Changing...';
+    btn.textContent = t('Changing...');
 
     try {
         const res  = await fetch(`${API_BASE}/api/auth/change-password`, {
@@ -299,13 +299,13 @@ async function changePassword() {
         if (res.ok) {
             ['currentPassword','newPassword','confirmPassword'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('passwordStrength').textContent = '';
-            showMsg('passwordMsg', 'Password changed', 'success');
-            showToast('Password changed successfully', 'success', 2500);
+            showMsg('passwordMsg', t('Password changed'), 'success');
+            showToast(t('Password changed successfully'), 'success', 2500);
         } else {
-            showMsg('passwordMsg', data.message || 'Failed', 'error');
+            showMsg('passwordMsg', t(data.message || 'Failed'), 'error');
         }
-    } catch { showMsg('passwordMsg', 'Network error', 'error'); }
-    finally  { btn.disabled = false; btn.textContent = 'Change password'; }
+    } catch { showMsg('passwordMsg', t('Network error'), 'error'); }
+    finally  { btn.disabled = false; btn.textContent = t('Change password'); }
 }
 
 // ============================================
@@ -317,7 +317,7 @@ async function uploadAvatar() {
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-        showToast('File is too large. Max 5MB.', 'error'); return;
+        showToast(t('File is too large. Max 5MB.'), 'error'); return;
     }
 
     const formData = new FormData();
@@ -332,11 +332,11 @@ async function uploadAvatar() {
         if (res.ok) {
             showAvatarImage(data.avatarUrl);
             currentUser.avatar_url = data.avatarUrl;
-            showToast('Photo updated', 'success', 2500);
+            showToast(t('Photo updated'), 'success', 2500);
         } else {
-            showToast(data.message || 'Failed to upload', 'error');
+            showToast(t(data.message || 'Failed to upload'), 'error');
         }
-    } catch { showToast('Network error', 'error'); }
+    } catch { showToast(t('Network error'), 'error'); }
 
     document.getElementById('avatarInput').value = '';
 }
@@ -356,9 +356,9 @@ async function removeAvatar() {
             document.getElementById('avatarInitials').classList.remove('hidden');
             document.getElementById('removeAvatarBtn').style.display = 'none';
             currentUser.avatar_url = null;
-            showToast('Photo removed', 'info', 2500);
+            showToast(t('Photo removed'), 'info', 2500);
         }
-    } catch { showToast('Network error', 'error'); }
+    } catch { showToast(t('Network error'), 'error'); }
 }
 
 // ============================================
@@ -369,10 +369,10 @@ async function deleteAccount() {
     const password = document.getElementById('deletePassword').value;
     const btn      = document.getElementById('confirmDeleteBtn');
 
-    if (!password) { showMsg('deleteMsg', 'Please enter your password', 'error'); return; }
+    if (!password) { showMsg('deleteMsg', t('Please enter your password'), 'error'); return; }
 
     btn.disabled = true;
-    btn.textContent = 'Deleting...';
+    btn.textContent = t('Deleting...');
 
     try {
         const res  = await fetch(`${API_BASE}/api/users/account`, {
@@ -384,17 +384,17 @@ async function deleteAccount() {
         const data = await res.json();
 
         if (res.ok) {
-            showToast('Account deleted. Goodbye!', 'info', 2000);
+            showToast(t('Account deleted. Goodbye!'), 'info', 2000);
             setTimeout(() => window.location.href = '/auth/Auth.html', 1500);
         } else {
-            showMsg('deleteMsg', data.message || 'Failed', 'error');
+            showMsg('deleteMsg', t(data.message || 'Failed'), 'error');
             btn.disabled = false;
-            btn.textContent = 'Delete permanently';
+            btn.textContent = t('Delete permanently');
         }
     } catch {
-        showMsg('deleteMsg', 'Network error', 'error');
+        showMsg('deleteMsg', t('Network error'), 'error');
         btn.disabled = false;
-        btn.textContent = 'Delete permanently';
+        btn.textContent = t('Delete permanently');
     }
 }
 
@@ -405,23 +405,23 @@ async function deleteAccount() {
 async function resendVerification() {
     const btn = document.getElementById('resendVerificationBtn');
     btn.disabled = true;
-    btn.textContent = 'Sending...';
+    btn.textContent = t('Sending...');
 
     try {
         const res = await fetch(`${API_BASE}/api/auth/resend-verification`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify({ email: currentUser.email })
+            body: JSON.stringify({ email: currentUser.email, lang: I18n.lang })
         });
 
-        showMsg('verificationMsg', 'Verification email sent. Check your inbox.', 'success');
-        showToast('Verification email sent', 'success', 3000);
+        showMsg('verificationMsg', t('Verification email sent. Check your inbox.'), 'success');
+        showToast(t('Verification email sent'), 'success', 3000);
     } catch {
-        showMsg('verificationMsg', 'Network error, please try again.', 'error');
+        showMsg('verificationMsg', t('Network error, please try again.'), 'error');
     } finally {
         btn.disabled = false;
-        btn.textContent = 'Resend email';
+        btn.textContent = t('Resend email');
     }
 }
 
@@ -463,12 +463,12 @@ function updatePasswordStrength(password) {
     if (/[^A-Za-z0-9]/.test(password))  score++;
 
     const levels = [
-        { label: 'Too short',   color: 'var(--danger)' },
-        { label: 'Weak',        color: 'var(--warning)' },
-        { label: 'Fair',        color: 'var(--warning)' },
-        { label: 'Good',        color: 'var(--success)' },
-        { label: 'Strong',      color: 'var(--success)' },
-        { label: 'Very strong', color: 'var(--accent-text)' }
+        { label: t('Too short'),   color: 'var(--danger)' },
+        { label: t('Weak'),        color: 'var(--warning)' },
+        { label: t('Fair'),        color: 'var(--warning)' },
+        { label: t('Good'),        color: 'var(--success)' },
+        { label: t('Strong'),      color: 'var(--success)' },
+        { label: t('Very strong'), color: 'var(--accent-text)' }
     ];
 
     const level = levels[Math.min(score, 5)];

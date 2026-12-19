@@ -26,6 +26,11 @@ containers as `APP_VERSION` by `make up`.
 - **A cap on Group calls**: all Group rooms together hold at most 40 people in 8 rooms (admin setting). Above
   that, a person is asked to try again or to use a small room. Running calls are not touched.
 - The host is warned before an unused room is removed and can keep it. "Delete my history now" in the profile.
+- **Russian everywhere**: room list and creation, profile, support, feedback, donate, privacy and terms (with a
+  note that the English text prevails), `/verify/`, error pages, the unsubscribe page. The admin panel stays
+  English.
+- **Mails in your language**: verification, password reset and the account warning go out in Russian or English
+  (`users.locale`, set from the site at sign-up and sign-in).
 
 ### Fixed
 - Automatic error reports no longer include the token of a password-reset or email link.
