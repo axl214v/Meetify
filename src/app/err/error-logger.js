@@ -5,6 +5,15 @@
 
 const API_BASE_ERROR = window.location.origin;;
 
+// Links carry secrets: an invite code (/r/<code>, also inside ?next=) opens an unlisted room, and the
+// token of a password reset or email link opens the account. None of them belongs in an error report.
+function hideSecrets(text) {
+  if (typeof text !== 'string') return text;
+  return text
+    .replace(/(\/|%2F)r(\/|%2F)[a-zA-Z0-9-]+/gi, '$1r$2<code>')
+    .replace(/((?:[?&#]|%3F|%26)(?:token|code|invite)(?:=|%3D))[^&#\s:)'"%]+/gi, '$1<hidden>');
+}
+
 class ErrorLogger {
   constructor() {
     this.sessionId = this.generateSessionId();
@@ -83,10 +92,11 @@ class ErrorLogger {
 
     const errorData = {
       ...error,
+      message: hideSecrets(error.message),
+      stack: hideSecrets(error.stack),
       timestamp: new Date().toISOString(),
       sessionId: this.sessionId,
-      // invite codes (/r/<code>, also inside ?next=) are secrets for unlisted rooms: never send them to the log
-      url: window.location.href.replace(/(\/|%2F)r(\/|%2F)[a-zA-Z0-9-]+/gi, '$1r$2<code>'),
+      url: hideSecrets(window.location.href),
       userAgent: navigator.userAgent,
       viewport: {
         width: window.innerWidth,

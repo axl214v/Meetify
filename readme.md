@@ -85,7 +85,8 @@ Meetify is designed to keep data off third-party services:
 - Admin panel protected by Nginx `auth_request`
 - All log endpoints require admin authentication
 
-See [SECURITY.md](SECURITY.md) to report a vulnerability.
+See [SECURITY.md](SECURITY.md) to report a vulnerability. **For reviewers:** [AUDIT.md](AUDIT.md) is a tour of
+what runs in the browser and what it sends.
 
 ## Using Meetify
 

@@ -21,11 +21,14 @@ containers as `APP_VERSION` by `make up`.
 - **Data that deletes itself**: a daily cleanup removes rooms, memberships, tickets, feedback and accounts that
   nobody uses, and regular backups older than 30 days. For this it stores only the month of the last use.
   The periods are on **What we keep and for how long** (`/legal/retention.html`, English and Russian).
+- **For reviewers**: a tour of the public code (`AUDIT.md`) and a page with the rules for security reports
+  (`/legal/security.html`, English and Russian), with answer times and a safe-harbor promise.
 - **A cap on Group calls**: all Group rooms together hold at most 40 people in 8 rooms (admin setting). Above
   that, a person is asked to try again or to use a small room. Running calls are not touched.
 - The host is warned before an unused room is removed and can keep it. "Delete my history now" in the profile.
 
 ### Fixed
+- Automatic error reports no longer include the token of a password-reset or email link.
 - A person the host removed or blocked can still report that room for 30 minutes.
 - Backups split large tables into smaller statements, so a backup with report pictures can be restored.
 
