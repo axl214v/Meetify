@@ -148,6 +148,7 @@ function switchTab(tab) {
         startAutoRefresh('server', loadServerStats);
         loadBackupSettings();
         loadBackupHistory();
+        loadRetention();
     }
 
     // Lazy load on first visit
@@ -1086,6 +1087,44 @@ async function runBackupNow() {
     } finally {
         btn.disabled = false;
         btn.textContent = '▶ Run Now (save to dest)';
+    }
+}
+
+async function loadRetention() {
+    const box = document.getElementById('retentionInfo');
+    try {
+        const res  = await apiFetch('/api/admin/retention');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        const row = (a, b) => `<tr><td>${escHtml(a)}</td><td>${escHtml(b)}</td></tr>`;
+        const table = (rows) => `<table class="data-table"><tbody>${rows}</tbody></table>`;
+        const last = data.lastRun
+            ? `<p class="panel-sub">Last run: ${escHtml(new Date(data.lastRun.at).toLocaleString())}</p>` +
+              table(Object.entries(data.lastRun.counts).map(([k, v]) => row(k, v)).join(''))
+            : '<p class="panel-sub">The cleanup has not run yet.</p>';
+        box.innerHTML = table(Object.entries(data.periods).map(([k, v]) => row(k, v)).join('')) + last;
+    } catch (e) {
+        box.innerHTML = `<p class="panel-sub">Could not load: ${escHtml(e.message)}</p>`;
+    }
+}
+
+function runRetentionNow() {
+    showConfirmModal('⚠', 'Run cleanup', 'Delete everything that is past its period now? This cannot be undone.', runRetention);
+}
+
+async function runRetention() {
+    const btn = document.getElementById('retentionRunBtn');
+    btn.disabled = true;
+    try {
+        const res  = await apiFetch('/api/admin/retention/run', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        toast('Cleanup done', 'success');
+        loadRetention();
+    } catch (e) {
+        toast('Cleanup failed: ' + e.message, 'error');
+    } finally {
+        btn.disabled = false;
     }
 }
 

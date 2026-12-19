@@ -18,6 +18,10 @@ containers as `APP_VERSION` by `make up`.
 - **Admin, Reports tab**: review reports, suspend an account (7 or 30 days, or with no end), close or reopen a
   room, turn off guests. Nothing happens automatically. Optional mail about new reports, without any content.
 - A public page, **Safety and abuse** (`/legal/safety.html`, English and Russian).
+- **Data that deletes itself**: a daily cleanup removes rooms, memberships, tickets, feedback and accounts that
+  nobody uses, and regular backups older than 30 days. For this it stores only the month of the last use.
+  The periods are on **What we keep and for how long** (`/legal/retention.html`, English and Russian).
+- The host is warned before an unused room is removed and can keep it. "Delete my history now" in the profile.
 
 ### Fixed
 - A person the host removed or blocked can still report that room for 30 minutes.

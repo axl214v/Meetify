@@ -82,3 +82,7 @@ a.link-row:hover { background: var(--surface-2); color: inherit; }
 [hidden] { display: none !important; }
 @media (max-width: 600px) { .fb-form { padding: var(--space-5); } .fb-form .form-actions .btn { width: 100%; } }
 @media (max-width: 600px) { .site-foot { text-align: center; align-items: center; } .site-foot > * { flex: none; } }
+
+/* "What we keep": name and period, one under the other */
+.prose dt { font-weight: 600; color: var(--text); margin-top: var(--space-4); }
+.prose dd { margin: var(--space-1) 0 0; }

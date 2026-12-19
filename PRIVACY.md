@@ -51,7 +51,9 @@ All data is stored on a server located in **Switzerland**. Switzerland operates 
 
 ## How long we keep your data
 
-Your data is retained for as long as your account exists. When you delete your account, all associated data — email, password hash, username, avatar — is permanently and irreversibly removed from our database.
+We delete what nobody uses: old rooms, your place in rooms you no longer visit, closed tickets, old feedback and accounts nobody has used for a long time. The periods are listed at [What we keep and for how long](https://meetify.cc/legal/retention.html).
+
+When you delete your account, all associated data — email, password hash, username, avatar — is removed from our database. A backup may keep a copy until it is deleted too.
 
 ---
 

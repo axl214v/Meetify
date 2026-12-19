@@ -167,6 +167,8 @@ function createConferenceCard(conf) {
                 <span>${participantText} people</span>
                 ${conf.start_time ? `<span>${formatDate(conf.start_time)}</span>` : ''}
             </div>
+            ${conf.removeAfter ? `<p class="conf-desc conf-expiry">Not used for a long time: it will be removed after ${formatMonth(conf.removeAfter)}.
+                <button onclick="keepConference(${conf.id}, this)" class="btn btn-sm" type="button">Keep</button></p>` : ''}
         </div>
         <div class="conf-actions">
             <button onclick="copyInviteLink(${conf.id}, this)" class="btn btn-sm" type="button" title="Copy invite link">Copy link</button>
@@ -180,6 +182,21 @@ function createConferenceCard(conf) {
     `;
 
     return row;
+}
+
+// 'YYYY-MM' -> "September 2027"
+function formatMonth(month) {
+    return new Date(`${month}-15T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+}
+
+// The host keeps an unused room for another full period
+async function keepConference(conferenceId, btn) {
+    btn.disabled = true;
+    const res = await fetch(`${API_BASE}/api/conferences/${Number(conferenceId)}/keep`, { method: 'POST', credentials: 'include' }).catch(() => null);
+    if (!res?.ok) { btn.disabled = false; return; }
+    const conf = conferences.find(c => c.id === conferenceId);
+    if (conf) delete conf.removeAfter;
+    btn.closest('.conf-expiry').remove();
 }
 
 // Get conference status

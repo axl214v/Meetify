@@ -151,3 +151,6 @@
     .nav-signin { display: none; }
     .hero-actions .btn { flex: 1; }
 }
+
+.forget { margin-top: var(--space-4); color: var(--text-2); }
+.forget strong { color: var(--text); }

@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadHistory();
         setupEventListeners();
         loadBlocked();
+        document.getElementById('deleteHistoryBtn').addEventListener('click', deleteHistory);
     } catch (error) {
         console.error('Profile init error:', error);
         window.location.href = '/auth/Auth.html';
@@ -67,6 +68,29 @@ async function loadStats() {
     document.getElementById('statSince').textContent    = s.memberSince
         ? new Date(s.memberSince).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
         : '—';
+}
+
+// ============================================
+// Delete my history
+// ============================================
+
+async function deleteHistory() {
+    const sure = await showConfirm('Delete your room history? Rooms you do not host leave your list.', 'Delete', 'danger');
+    if (!sure) return;
+    const button = document.getElementById('deleteHistoryBtn');
+    button.disabled = true;
+    try {
+        const res = await fetch(`${API_BASE}/api/users/history`, { method: 'DELETE', credentials: 'include' });
+        if (!res.ok) throw new Error('Failed');
+        const { removed } = await res.json();
+        showToast(removed === 1 ? '1 room removed from your history' : `${removed} rooms removed from your history`, 'success');
+        await loadStats();
+        await loadHistory();
+    } catch {
+        showToast('Could not delete the history', 'error');
+    } finally {
+        button.disabled = false;
+    }
 }
 
 // ============================================
