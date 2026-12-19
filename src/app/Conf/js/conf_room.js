@@ -759,8 +759,13 @@ async function initSocket() {
     });
 
     // Rejected on re-join after kick, or P2P room full
-    socket.on('join-rejected', ({ reason } = {}) => {
-        const msg = reason === 'full'
+    socket.on('join-rejected', (data = {}) => {
+        const { reason } = data;
+        const msg = reason === 'suspended'
+            ? suspendedText(data)
+            : reason === 'unavailable' || reason === 'closed'
+            ? t('This room is not available.')
+            : reason === 'full'
             ? t('This room is full.')
             : reason === 'locked'
             ? t('This room is locked. Ask the host to unlock it.')
@@ -1804,6 +1809,8 @@ function waitButton(label, action, uid, primary) {
 }
 
 function updateModControls() {
+    const report = document.getElementById('reportBtn');
+    if (report) report.hidden = isHost;          // nobody reports their own room
     const box = document.getElementById('modControls');
     if (!box) return;
     box.hidden = !isModerator();
@@ -1888,10 +1895,9 @@ function renderParticipants(participants) {
 
         // No inline handlers: names and ids travel in data attributes, one listener on the list acts on them
         const idAttr = escapeHtml(String(uid));
-        const actionMenu = canActOn ? `
-            <div class="mod-menu-wrap">
-                <button class="mod-menu-btn" data-mod="menu" data-uid="${idAttr}" title="${t('Moderation options')}" aria-label="${t('Moderation options')}">${Icons.more}</button>
-                <div class="mod-menu" id="mod-menu-${idAttr}">
+        const menuLabel = canActOn ? t('Moderation options') : t('More options');
+        const reportItem = `<button data-mod="report" data-uid="${idAttr}" data-name="${escapeHtml(name)}">${t('Report')}</button>`;
+        const modItems = !canActOn ? '' : `
                     ${isHandUp ? `<button data-lower-hand="${idAttr}">${t('Lower hand')}</button>` : ''}
                     ${recordingUsers.has(String(uid)) ? `<button data-mod="stop-rec" data-uid="${idAttr}">${t('Stop their recording')}</button>` : ''}
                     <button data-mod="audio" data-uid="${idAttr}">${t('Mute mic')}</button>
@@ -1900,9 +1906,17 @@ function renderParticipants(participants) {
                     <button data-mod="${isChatBanned ? 'chat-unban' : 'chat-ban'}" data-uid="${idAttr}">${isChatBanned ? t('Unban chat') : t('Ban from chat')}</button>
                     ${canManageCoHost ? `<button data-mod="${isCoHost ? 'demote' : 'promote'}" data-uid="${idAttr}">${isCoHost ? t('Remove co-host') : t('Make co-host')}</button>` : ''}
                     <button class="danger" data-mod="kick" data-uid="${idAttr}" data-name="${escapeHtml(name)}">${t('Remove from room')}</button>
+                    <button class="danger" data-mod="kick-report" data-uid="${idAttr}" data-name="${escapeHtml(name)}">${t('Remove and report')}</button>
+                    ${isHost && !p.guest ? `<button class="danger" data-mod="block" data-uid="${idAttr}" data-name="${escapeHtml(name)}">${t('Remove and block')}</button>` : ''}
+        `;
+        const actionMenu = isSelf ? '' : `
+            <div class="mod-menu-wrap">
+                <button class="mod-menu-btn" data-mod="menu" data-uid="${idAttr}" title="${menuLabel}" aria-label="${menuLabel}">${Icons.more}</button>
+                <div class="mod-menu" id="mod-menu-${idAttr}">
+                    ${reportItem}${modItems}
                 </div>
             </div>
-        ` : '';
+        `;
 
         return `
             <div class="participant-item${isHandUp ? ' hand-up' : ''}">
@@ -2058,6 +2072,14 @@ function cleanupSfu() {
     sfuSocket = null;
 }
 
+// A suspension with no end is stored as the year 9999
+function suspendedText({ until, suspensionReason, contact }) {
+    const why = suspensionReason || '';
+    return new Date(until).getFullYear() >= 9999
+        ? t('Your account is suspended. Reason: {reason}. Questions: {contact}', { reason: why, contact })
+        : t('Your account is suspended until {date}. Reason: {reason}. Questions: {contact}', { date: new Date(until).toLocaleDateString(), reason: why, contact });
+}
+
 function cleanupAndRedirect(reason) {
     // a recording is written before the page goes (at most 5 s)
     const saved = Promise.race([Recorder.stop('leave'), new Promise(r => setTimeout(r, 5000))]);
@@ -2127,6 +2149,34 @@ async function hostKick(targetUserId, targetName) {
     const confirmed = await showConfirm(t('Kick {name} from the conference?', { name: targetName }), t('Kick'), 'danger');
     if (!confirmed) return;
     socket?.emit('host:kick', { conferenceId, targetUserId });
+}
+
+async function hostKickAndReport(targetUserId, targetName) {
+    closeAllModMenus();
+    const confirmed = await showConfirm(t('Kick {name} from the conference?', { name: targetName }), t('Kick'), 'danger');
+    if (!confirmed) return;
+    socket?.emit('host:kick', { conferenceId, targetUserId });
+    openReport(targetUserId, targetName);
+}
+
+async function hostBlock(targetUserId, targetName) {
+    closeAllModMenus();
+    const confirmed = await showConfirm(t('Remove {name} and block them from all your rooms? You can unblock them in your profile.', { name: targetName }), t('Block'), 'danger');
+    if (!confirmed) return;
+    socket?.emit('host:block', { targetUserId });
+}
+
+// Report a person, or the whole room when there is no target. Only what the reporter chooses is sent.
+function openReport(targetUserId, targetName) {
+    window.Report.open({
+        conferenceId,
+        targetUserId,
+        targetName,
+        headers: guestSession ? guestHeaders() : {},
+        chatLines: () => (chat?.messages || []).slice(-20).map(m => ({ name: m.userName, text: m.message })),
+        frame: () => Recorder.snapshot(recorderSources()),
+        onSent: () => showNotification(t('Report sent. Thank you.'), 'success')
+    });
 }
 
 function hostPromoteCoHost(targetUserId) {
@@ -2305,6 +2355,7 @@ function setupReactions() {
     $('handBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleHand(); closeReactMenu(); });
     $('reactBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleReactMenu(); });
     $('reactMenu').addEventListener('click', (e) => e.stopPropagation());
+    $('reportBtn').addEventListener('click', () => { closeReactMenu(); openReport(null, null); });
     document.addEventListener('click', closeReactMenu);
 
     // a moderator lowers somebody's hand from the participants list (no inline handler)
@@ -2327,6 +2378,9 @@ function setupReactions() {
             case 'demote': hostDemoteCoHost(uid); break;
             case 'stop-rec': closeAllModMenus(); socket?.emit('host:stop-recording', { targetUserId: uid }); break;
             case 'kick': hostKick(uid, btn.dataset.name || 'this person'); break;
+            case 'report': closeAllModMenus(); openReport(uid, btn.dataset.name); break;
+            case 'kick-report': hostKickAndReport(uid, btn.dataset.name); break;
+            case 'block': hostBlock(uid, btn.dataset.name); break;
         }
     });
 }
@@ -2371,6 +2425,10 @@ function setupShortcuts() {
 
     document.addEventListener('keydown', (e) => {
         if (leaving || document.body.classList.contains('in-lobby') || document.body.classList.contains('waiting')) return;
+        if (window.Report?.isOpen()) {                 // the dialog owns the keyboard
+            if (e.key === 'Escape') window.Report.close();
+            return;
+        }
         if (e.key === 'Escape') {
             closeShortcuts();
             closeReactMenu();

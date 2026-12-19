@@ -64,6 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('.nav-item').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+    setupReports();
 
     // Refresh buttons
     document.getElementById('refreshOverview').addEventListener('click', () => {
@@ -159,6 +160,7 @@ function switchTab(tab) {
     if (tab === 'socials')        loadSocials();
     if (tab === 'support')        loadAdminTickets();
     if (tab === 'feedback')       loadFeedback();
+    if (tab === 'reports')        loadReports();
     if (tab === 'audit')          loadAudit();
     if (tab === 'logs')           { if (!logsState.loaded) loadLogsTab(); }
 }
@@ -312,10 +314,11 @@ async function loadUsers(page = 0) {
                 <td class="mono">#${u.id}</td>
                 <td>${escHtml(u.username)}</td>
                 <td>${escHtml(u.email)}</td>
-                <td><span class="badge badge-${u.role}">${u.role}</span></td>
+                <td><span class="badge badge-${u.role}">${u.role}</span>${isSuspendedNow(u.suspended_until) ? `<div class="report-meta">suspended ${suspendedUntilText(u.suspended_until)}</div>` : ''}</td>
                 <td>${fmtDate(u.created_at)}</td>
                 <td>
                     <div class="actions">
+                        ${isSuspendedNow(u.suspended_until) ? `<button class="btn-sm btn-sm-neutral" data-unsuspend="${Number(u.id)}">Unsuspend</button>` : ''}
                         <button class="btn-sm btn-sm-neutral"
                             onclick="confirmToggleRole(${u.id}, '${escAttr(u.username)}', '${u.role}')">
                             ${u.role === 'admin' ? '↓ Demote' : '↑ Promote'}
@@ -1451,4 +1454,158 @@ function confirmDeleteFeedback(id) {
             toast('Error: ' + e.message, 'error');
         }
     });
+}
+
+// ── Reports ────────────────────────────────────────────────────────────────
+const isSuspendedNow = (until) => !!until && new Date(until) > new Date();
+const suspendedUntilText = (until) => (new Date(until).getFullYear() >= 9999 ? 'with no end' : 'until ' + fmtDate(until));
+const REPORT_LABELS = {
+    harassment: 'Harassment or bullying', hate: 'Hate speech', sexual: 'Sexual content',
+    violence: 'Violence or threats', fraud: 'Fraud or a scam', spam: 'Spam', other: 'Something else'
+};
+
+async function reportRequest(url, method, body) {
+    const res = await apiFetch(url, {
+        method,
+        headers: body ? { 'Content-Type': 'application/json' } : {},
+        body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || data.message || 'Request failed');
+    return data;
+}
+
+function reportCard(r) {
+    const reporter = r.reporter_id ? (r.reporter_name || `#${r.reporter_id}`)
+        : r.reporter_guest_name ? `guest: ${r.reporter_guest_name}` : 'deleted account';
+    const target = r.target_type === 'room' ? 'the whole room'
+        : `${r.target_name || '?'}${r.target_type === 'guest' ? ' (guest, no account)' : r.target_user_id ? ` #${r.target_user_id}` : ' (deleted account)'}`;
+    let chat = [];
+    try { chat = JSON.parse(r.chat_excerpt || '[]'); } catch { /* not shown */ }
+    const suspended = isSuspendedNow(r.target_suspended_until);
+    const id = Number(r.id);
+    return `<div class="panel-card report-item" data-report="${id}">
+        <div class="report-head">
+            <strong>#${id} · ${escHtml(REPORT_LABELS[r.category] || r.category)}</strong>
+            <span class="report-meta">${escHtml(r.status)} · ${timeAgo(r.created_at)}</span>
+        </div>
+        <div class="report-meta">About: <b>${escHtml(target)}</b> · Room: ${escHtml(r.room_name || '?')}${r.conference_id ? ` #${Number(r.conference_id)}` : ' (deleted)'} · From: ${escHtml(reporter)}</div>
+        ${r.message ? `<div class="report-text">${escHtml(r.message)}</div>` : ''}
+        ${chat.length ? `<div class="report-quote"><p><em>Chat as shown on the reporter's screen, not verified</em></p>${chat.map(l => `<p><b>${escHtml(l.name)}:</b> ${escHtml(l.text)}</p>`).join('')}</div>` : ''}
+        ${r.has_screenshot ? `<button class="btn-sm btn-sm-neutral" data-act="picture">Show picture</button>` : ''}
+        ${suspended ? `<div class="report-meta">This account is suspended ${suspendedUntilText(r.target_suspended_until)}.</div>` : ''}
+        <div class="report-actions">
+            <input class="setting-input" data-note placeholder="Note for yourself" value="${escHtml(r.admin_note || '')}">
+            <button class="btn-sm btn-sm-neutral" data-act="reviewed">Mark reviewed</button>
+            <button class="btn-sm btn-sm-neutral" data-act="dismissed">Dismiss</button>
+            <button class="btn-sm btn-sm-danger" data-act="delete">Delete report</button>
+        </div>
+        ${r.target_user_id ? `<div class="report-actions">
+            ${suspended
+                ? `<button class="btn-sm btn-sm-neutral" data-unsuspend="${Number(r.target_user_id)}">Unsuspend</button>`
+                : `<select class="setting-input" data-days><option value="7">7 days</option><option value="30">30 days</option><option value="forever">No end</option></select>
+                   <input class="setting-input" data-reason placeholder="Reason (the person sees it)">
+                   <button class="btn-sm btn-sm-danger" data-act="suspend" data-user="${Number(r.target_user_id)}">Suspend account</button>`}
+        </div>` : ''}
+        ${r.conference_id ? `<div class="report-actions">
+            <button class="btn-sm btn-sm-danger" data-act="close" data-room="${Number(r.conference_id)}">Close room</button>
+            <button class="btn-sm btn-sm-neutral" data-act="reopen" data-room="${Number(r.conference_id)}">Reopen room</button>
+            <button class="btn-sm btn-sm-neutral" data-act="guests-off" data-room="${Number(r.conference_id)}">Turn off guests</button>
+        </div>` : ''}
+    </div>`;
+}
+
+async function loadReports() {
+    const list = document.getElementById('reportList');
+    try {
+        const status = document.getElementById('reportStatusFilter').value;
+        const [data, settings] = await Promise.all([
+            reportRequest(`/api/admin/reports?status=${encodeURIComponent(status)}`, 'GET'),
+            reportRequest('/api/admin/reports/settings', 'GET')
+        ]);
+        setReportCount(data.newCount);
+        document.getElementById('reportsNotify').value = settings.notifyEmail || '';
+        document.getElementById('reportsSub').textContent =
+            `What people sent from their calls. Nothing happens by itself. Deleted after ${settings.retentionDays} days.`;
+        list.innerHTML = data.reports.length ? data.reports.map(reportCard).join('') : '<div class="panel-card report-item">No reports here</div>';
+    } catch (e) {
+        list.innerHTML = `<div class="panel-card report-item">${escHtml(e.message)}</div>`;
+    }
+}
+
+function setReportCount(n) {
+    const badge = document.getElementById('reportCount');
+    badge.textContent = n;
+    badge.hidden = !n;
+}
+
+function unsuspend(userId) {
+    showConfirmModal('⚠', 'Unsuspend account', `Let user #${userId} sign in again?`, async () => {
+        try {
+            await reportRequest(`/api/admin/users/${userId}/unsuspend`, 'POST');
+            toast('Unsuspended', 'success');
+            loadReports();
+            loadUsers(state.users.page || 0);
+        } catch (e) { toast('Error: ' + e.message, 'error'); }
+    });
+}
+
+async function onReportClick(event) {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.unsuspend) return unsuspend(Number(button.dataset.unsuspend));
+    const card = button.closest('[data-report]');
+    const act = button.dataset.act;
+    if (!card || !act) return;
+    const id = Number(card.dataset.report);
+    const done = async (request, message) => {
+        try { await request(); toast(message, 'success'); loadReports(); }
+        catch (e) { toast('Error: ' + e.message, 'error'); }
+    };
+    const confirmed = (title, text, request, message) => showConfirmModal('⚠', title, text, () => done(request, message));
+
+    if (act === 'picture') {
+        const img = document.createElement('img');
+        img.className = 'report-picture';
+        img.alt = 'Picture attached to the report';
+        img.src = `/api/admin/reports/${id}/screenshot`;
+        button.replaceWith(img);
+    } else if (act === 'reviewed' || act === 'dismissed') {
+        done(() => reportRequest(`/api/admin/reports/${id}`, 'PUT', { status: act, note: card.querySelector('[data-note]').value }), 'Saved');
+    } else if (act === 'delete') {
+        confirmed('Delete report', `Delete report #${id}?`, () => reportRequest(`/api/admin/reports/${id}`, 'DELETE'), 'Deleted');
+    } else if (act === 'suspend') {
+        const days = card.querySelector('[data-days]').value;
+        const reason = card.querySelector('[data-reason]').value.trim();
+        if (!reason) return toast('Write the reason: the person will see it', 'error');
+        confirmed('Suspend account', `Suspend user #${button.dataset.user} (${days === 'forever' ? 'no end' : days + ' days'})? Their calls end now.`,
+            () => reportRequest(`/api/admin/users/${Number(button.dataset.user)}/suspend`, 'POST',
+                { days: days === 'forever' ? null : Number(days), reason }), 'Suspended');
+    } else {
+        const room = Number(button.dataset.room);
+        const text = {
+            close: ['Close room', `Close room #${room}? Everybody in it is disconnected.`],
+            reopen: ['Reopen room', `Reopen room #${room}?`],
+            'guests-off': ['Turn off guests', `Turn off guest access for room #${room}? The host can turn it on again.`]
+        }[act];
+        confirmed(text[0], text[1], () => reportRequest(`/api/admin/conferences/${room}/${act}`, 'POST'), 'Done');
+    }
+}
+
+function setupReports() {
+    document.getElementById('reportList').addEventListener('click', onReportClick);
+    document.querySelector('#usersTable tbody').addEventListener('click', (e) => {
+        const button = e.target.closest('[data-unsuspend]');
+        if (button) unsuspend(Number(button.dataset.unsuspend));
+    });
+    document.getElementById('reportStatusFilter').addEventListener('change', loadReports);
+    document.getElementById('refreshReports').addEventListener('click', loadReports);
+    document.getElementById('saveReportsNotify').addEventListener('click', async () => {
+        try {
+            await reportRequest('/api/admin/reports/settings', 'PUT', { notifyEmail: document.getElementById('reportsNotify').value.trim() });
+            toast('Saved', 'success');
+        } catch (e) { toast('Error: ' + e.message, 'error'); }
+    });
+    reportRequest('/api/admin/reports?status=new&limit=1', 'GET').then(d => setReportCount(d.newCount)).catch(() => {});
+    if (location.hash === '#reports') switchTab('reports');   // the link in the notification mail
 }

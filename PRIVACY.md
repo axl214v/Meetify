@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: October 2026**
+**Last updated: December 2026**
 
 Meetify is an independent project maintained by a single developer. This policy explains what data we collect, why, and how we protect it.
 
@@ -20,6 +20,14 @@ Meetify is an independent project maintained by a single developer. This policy 
 We do **not** collect IP address logs, behavioral analytics, or advertising data.
 
 For security we keep an audit log of privileged actions: administrator actions, host and co-host moderation in a room (kick, mute, chat ban, co-host changes), sign-ins and password changes. Each entry holds only the account ID, the action, its target and the time. It contains no IP address, device data or message content, and entries are deleted after 90 days.
+
+## Reports and safety
+
+If you report a person or a room, we store what you chose to send: the category, your text, and, only if you attach them, the last chat messages shown on your screen (up to 20) and one picture. We also store who sent the report (your account, or the name you typed as a guest), the room, the person reported and the time. No IP address or device data is stored. Only the administrator can read reports. They are deleted after 90 days; a backup of our database may keep a copy for a limited time longer.
+
+If an account is suspended, we keep the reason and the end date with the account. If a host blocks a person, we keep the two account numbers until the host unblocks them or one of the accounts is deleted.
+
+What to do when something goes wrong in a call: [Safety and abuse](https://meetify.cc/legal/safety.html).
 
 ---
 

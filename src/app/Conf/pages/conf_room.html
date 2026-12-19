@@ -1360,7 +1360,7 @@
         .rec-chip #recChipText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         @keyframes rec-pulse { 50% { opacity: 0.35; } }
         @media (prefers-reduced-motion: reduce) { .rec-chip .rec-dot { animation: none; } }
-        #recBtn[hidden], #pipBtn[hidden], #devSwitchCam[hidden] { display: none; }
+        #recBtn[hidden], #pipBtn[hidden], #reportBtn[hidden], #devSwitchCam[hidden] { display: none; }
         #pipBtn .pip-icon { display: inline-flex; margin: 0 6px 0 2px; }
         #recBtn .rec-dot { margin: 0 4px; }
         @media (max-width: 520px) { .rec-chip { padding: 3px 8px; } .rec-chip #recChipText { max-width: 22vw; } }
@@ -1438,6 +1438,34 @@
             .ctrl-dropdown.has-grid { position: fixed; left: 12px; right: 12px; bottom: 84px; transform: none; min-width: 0; }
             .ctrl-dropdown.has-grid::after { display: none; }
         }
+
+        /* Report dialog */
+        .report-card { max-width: 440px; max-height: calc(100vh - 32px); overflow-y: auto; }
+        .report-card label { display: block; font-size: 0.85rem; color: var(--text-2); margin: 10px 0 4px; }
+        .report-card select, .report-card textarea {
+            width: 100%; box-sizing: border-box; background: var(--surface-3); color: var(--text);
+            border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 10px; font-family: var(--font); font-size: 0.9rem;
+        }
+        .report-card textarea { min-height: 80px; resize: vertical; }
+        .report-card label.report-check { display: flex; gap: 8px; align-items: center; color: var(--text); }
+        .report-chat {
+            max-height: 110px; overflow-y: auto; font-size: 0.8rem; color: var(--text-2); background: var(--surface-3);
+            border-radius: 8px; padding: 6px 10px; margin-top: 6px; overflow-wrap: anywhere;
+        }
+        .report-chat p { margin: 2px 0; }
+        .report-shot { width: 100%; border-radius: 8px; margin-top: 8px; display: block; }
+        .report-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .report-row.end { justify-content: flex-end; margin-top: 14px; }
+        .report-btn {
+            min-height: 36px; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-family: var(--font); font-size: 0.85rem;
+            background: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong);
+        }
+        .report-btn.primary { background: var(--accent); color: var(--on-accent, #fff); border-color: transparent; font-weight: 600; }
+        .report-btn:disabled { opacity: 0.6; cursor: default; }
+        .report-note { margin: 12px 0 0; color: var(--text-3); font-size: 0.8rem; }
+        .report-note a { color: var(--accent); }
+        .report-error { color: var(--warn); font-size: 0.85rem; margin: 8px 0 0; }
+        .report-shot[hidden], .report-chat[hidden], .report-btn[hidden] { display: none; }
 
         /* Reconnecting: banner on top, overlay on a tile, bars on your own tile */
         .net-banner {
@@ -1643,6 +1671,7 @@
                 <button data-i18n-attr="title,aria-label" class="control-btn react" id="reactBtn" title="Reactions and raise hand (R)" aria-label="Reactions and raise hand" aria-haspopup="menu" aria-expanded="false" aria-keyshortcuts="R"></button>
                 <div class="ctrl-dropdown has-grid" id="reactMenu" role="menu">
                     <button class="ctrl-dropdown-item" id="handBtn" role="menuitem" aria-keyshortcuts="H"><span class="flip-icon" id="handBtnIcon"></span><span data-i18n id="handBtnText">Raise hand (H)</span></button>
+                    <button class="ctrl-dropdown-item" id="reportBtn" role="menuitem"><span data-i18n>Report this room</span></button>
                     <button class="ctrl-dropdown-item" id="recBtn" role="menuitem" hidden><span class="rec-dot" aria-hidden="true"></span><span data-i18n id="recBtnText">Record on this device</span></button>
                     <button class="ctrl-dropdown-item" id="pipBtn" role="menuitem" hidden><span class="pip-icon" id="pipBtnIcon"></span><span id="pipBtnText">Picture-in-picture</span></button>
                     <div class="react-grid" id="reactGrid"></div>
@@ -1758,6 +1787,7 @@
 <script src="/Conf/js/conf_recorder.js"></script>
 <script src="/Conf/js/conf_wake.js"></script>
 <script src="/Conf/js/conf_devices.js"></script>
+<script src="/Conf/js/conf_report.js"></script>
 <script src="/Conf/js/conf_room.js"></script>
 <script src="/Conf/js/conf_security.js"></script>
 <script src="/err/error-logger.js"></script>

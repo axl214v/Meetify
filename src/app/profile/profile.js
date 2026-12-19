@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await loadStats();
         await loadHistory();
         setupEventListeners();
+        loadBlocked();
     } catch (error) {
         console.error('Profile init error:', error);
         window.location.href = '/auth/Auth.html';
@@ -66,6 +67,44 @@ async function loadStats() {
     document.getElementById('statSince').textContent    = s.memberSince
         ? new Date(s.memberSince).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
         : '—';
+}
+
+// ============================================
+// Blocked people
+// ============================================
+
+async function loadBlocked() {
+    const list = document.getElementById('blockedList');
+    const empty = (text) => { list.innerHTML = ''; const d = document.createElement('div'); d.className = 'history-empty'; d.textContent = text; list.appendChild(d); };
+    try {
+        const res = await fetch(`${API_BASE}/api/users/blocks`, { credentials: 'include' });
+        if (!res.ok) throw new Error('Failed');
+        const { blocked = [] } = await res.json();
+        if (!blocked.length) return empty('Nobody is blocked');
+
+        list.innerHTML = '';
+        for (const person of blocked) {
+            const row = document.createElement('div');
+            row.className = 'history-item';
+            const name = document.createElement('div');
+            name.className = 'history-item-info';
+            name.textContent = person.username;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-sm';
+            button.textContent = 'Unblock';
+            button.addEventListener('click', async () => {
+                button.disabled = true;
+                const r = await fetch(`${API_BASE}/api/users/blocks/${Number(person.id)}`, { method: 'DELETE', credentials: 'include' }).catch(() => null);
+                if (r?.ok) loadBlocked();
+                else button.disabled = false;
+            });
+            row.append(name, button);
+            list.appendChild(row);
+        }
+    } catch {
+        empty('Could not load the list');
+    }
 }
 
 // ============================================

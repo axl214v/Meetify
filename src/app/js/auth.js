@@ -107,6 +107,14 @@ document.getElementById('submit')?.addEventListener('click', async function (e) 
         } else if (response.status === 401) {
             showMsg(t('Invalid email or password.'));
             passwordInput.classList.add('error');
+        } else if (response.status === 403) {
+            // a suspended account is told why, until when and where to appeal
+            const d = await response.json().catch(() => ({}));
+            if (!d.suspended) { showMsg(t('Server error. Please try again later.')); return; }
+            const values = { date: new Date(d.until).toLocaleDateString(), reason: d.suspensionReason || '', contact: d.contact };
+            showMsg(new Date(d.until).getFullYear() >= 9999
+                ? t('Your account is suspended. Reason: {reason}. Questions: {contact}', values)
+                : t('Your account is suspended until {date}. Reason: {reason}. Questions: {contact}', values));
         } else {
             showMsg(t('Server error. Please try again later.'));
         }

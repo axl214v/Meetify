@@ -11,6 +11,14 @@ containers as `APP_VERSION` by `make up`.
 
 ## [Unreleased]
 
+### Added
+- **Report a person or a room** from inside the call, also as a guest. The report holds only what you choose to
+  send (category, text, and if you wish the last chat lines and one picture). Deleted after 90 days. No IPs.
+- **Remove and block**: a host can keep a person with an account out of all their rooms; unblock in the profile.
+- **Admin, Reports tab**: review reports, suspend an account (7 or 30 days, or with no end), close or reopen a
+  room, turn off guests. Nothing happens automatically. Optional mail about new reports, without any content.
+- A public page, **Safety and abuse** (`/legal/safety.html`, English and Russian).
+
 ## [2.2.0-beta] — 2026-11-18
 
 "Get in fast": short links, guests, a lobby, a waiting room, and a page that lets anyone check the code they get.

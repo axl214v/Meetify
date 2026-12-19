@@ -91,8 +91,10 @@
     }
 
     function paint() {
-        const { ctx } = st;
-        const items = st.getSources().videos;
+        paintTiles(st.ctx, st.getSources().videos);
+    }
+
+    function paintTiles(ctx, items) {
         const screen = items.find(i => i.screen);
         const cams = items.filter(i => !i.screen);
         ctx.fillStyle = BG;
@@ -100,6 +102,15 @@
         const L = layout(cams.length, !!screen);
         if (screen && L.screen) drawTile(ctx, screen, L.screen);
         cams.forEach((c, i) => drawTile(ctx, c, L.tiles[i]));
+    }
+
+    /** One still picture of the call, painted like the recording. Used for a report; nothing is recorded. */
+    function snapshot(sources) {
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        paintTiles(canvas.getContext('2d'), sources.videos);
+        return new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.8));
     }
 
     // Keep the mixer in step with the room: people who join or leave, a switched microphone
@@ -260,6 +271,7 @@
         stop,
         isRecording: () => !!st,
         elapsed: () => (st ? Date.now() - st.startedAt : 0),
+        snapshot,
         usesDisk: () => !!(st && st.writable),
         lastEmpty: () => lastEmpty,
         _layout: layout

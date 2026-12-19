@@ -10,6 +10,21 @@
     <link rel="stylesheet" href="/assets/fonts/fonts.css">
     <link rel="stylesheet" href="/styles/tokens.css">
     <link rel="stylesheet" href="/styles/admin.css">
+    <style>
+        .report-count { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--danger); color: #fff; font-size: 0.75rem; text-align: center; }
+        .report-count[hidden] { display: none; }
+        .report-settings { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 16px; margin-bottom: 14px; }
+        .report-settings input { max-width: 280px; }
+        .report-item { padding: 16px; margin-bottom: 12px; overflow-wrap: anywhere; }
+        .report-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; }
+        .report-meta { color: var(--text2); font-size: 0.85rem; margin: 6px 0; }
+        .report-text { white-space: pre-wrap; margin: 8px 0; }
+        .report-quote { border-left: 2px solid var(--text3); padding-left: 10px; margin: 8px 0; font-size: 0.85rem; color: var(--text2); }
+        .report-quote p { margin: 2px 0; }
+        .report-picture { display: block; max-width: 100%; max-height: 420px; border-radius: 8px; margin: 8px 0; }
+        .report-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+        .report-actions .setting-input { width: auto; max-width: 260px; }
+    </style>
     <link rel="icon" href="/assets/logo-mark.png">
     <script src="/js/i18n-fallback.js"></script>
 </head>
@@ -61,6 +76,11 @@
             <button class="nav-item" data-tab="feedback">
                 <span class="nav-icon">◇</span>
                 <span>Feedback</span>
+            </button>
+            <button class="nav-item" data-tab="reports">
+                <span class="nav-icon">◎</span>
+                <span>Reports</span>
+                <span class="report-count" id="reportCount" hidden></span>
             </button>
             <button class="nav-item" data-tab="audit">
                 <span class="nav-icon">◈</span>
@@ -799,6 +819,31 @@
                     </table>
                 </div>
             </div>
+        </section>
+
+        <!-- ── REPORTS ── -->
+        <section class="tab-panel" id="tab-reports">
+            <header class="panel-header">
+                <div>
+                    <h1>Reports</h1>
+                    <p class="panel-sub" id="reportsSub">What people sent from their calls. Nothing happens by itself.</p>
+                </div>
+                <div class="header-controls">
+                    <select class="search-input" id="reportStatusFilter" style="width:auto;">
+                        <option value="new">New</option>
+                        <option value="reviewed">Reviewed</option>
+                        <option value="dismissed">Dismissed</option>
+                        <option value="">All</option>
+                    </select>
+                    <button class="btn-refresh" id="refreshReports">↻</button>
+                </div>
+            </header>
+            <div class="panel-card report-settings">
+                <label for="reportsNotify">Mail me about new reports (no names or text in the mail)</label>
+                <input class="setting-input" id="reportsNotify" type="email" placeholder="admin@example.org">
+                <button class="btn-sm btn-sm-neutral" id="saveReportsNotify">Save</button>
+            </div>
+            <div id="reportList"></div>
         </section>
 
         <!-- ── AUDIT LOG ── -->

@@ -27,5 +27,8 @@
   "Ended",
   "Scheduled",
   "Ongoing",
-  "Active"
+  "Active",
+  "Your account is suspended.",
+  "This room is not available",
+  "This room was closed by the service"
 ]
