@@ -1306,6 +1306,22 @@
         /* ============================================ */
         .lock-mark { display: inline-flex; align-items: center; color: var(--warning); margin-left: 8px; }
         .lock-mark[hidden] { display: none; }
+        #busyRoom { display: none; }
+        body.busy #busyRoom {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 100vh; min-height: 100dvh;
+            padding: 24px 16px; gap: 20px; background: var(--room-bg); color: var(--room-text);
+        }
+        body.busy .room-container { display: none; }
+        .busy-actions { flex-wrap: wrap; }
+        .busy-btn {
+            height: 40px; padding: 0 20px; border-radius: 12px; cursor: pointer; font-family: var(--font); font-size: 0.9rem;
+            display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+            background: transparent; color: var(--text); border: 1px solid var(--border-strong);
+        }
+        .busy-btn[hidden] { display: none; }
+        .busy-btn:hover { background: var(--surface-3); }
+        .busy-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         #waitRoom { display: none; }
         body.waiting #waitRoom {
             display: flex; flex-direction: column; align-items: center;
@@ -1570,6 +1586,20 @@
         <h1 data-i18n class="lobby-title">Waiting for the host to let you in</h1>
         <p data-i18n class="lobby-sub" id="waitText">You will join as soon as you are admitted. Nothing is sent until then.</p>
         <div class="lobby-actions"><button data-i18n type="button" id="waitLeave">Leave</button></div>
+    </div>
+</div>
+
+<!-- All Group rooms are taken: the server's cap (join-rejected 'busy') -->
+<div id="busyRoom" role="alert">
+    <span class="lobby-logo"><img src="/assets/logo.png" alt="Meetify"></span>
+    <div class="wait-card">
+        <h1 data-i18n class="lobby-title">Group calls are full right now</h1>
+        <p data-i18n class="lobby-sub">Wait a few minutes and try again, or create a small room for up to 8 people.</p>
+        <div class="lobby-actions busy-actions">
+            <button data-i18n type="button" class="lobby-join" id="busyRetry">Try again</button>
+            <a data-i18n class="busy-btn" id="busyCreate" href="conf_create.html">Create a small room</a>
+            <button data-i18n type="button" class="busy-btn" id="busyLeave">Leave</button>
+        </div>
     </div>
 </div>
 

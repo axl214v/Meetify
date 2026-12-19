@@ -564,6 +564,7 @@ async function initSocket() {
     // is a resync (see applyRoomParticipants). Answers are applied one at a time, newest last.
     socket.on('room-participants', async (payload) => {
         if (leaving) return;
+        document.body.classList.remove('busy');
         if (resyncing) { resyncQueued = payload; return; }
         resyncing = true;
         try {
@@ -761,6 +762,13 @@ async function initSocket() {
     // Rejected on re-join after kick, or P2P room full
     socket.on('join-rejected', (data = {}) => {
         const { reason } = data;
+        // Not an ending: the room is fine, the server has no room for more Group calls right now
+        if (reason === 'busy') {
+            hideWaitRoom();
+            document.getElementById('busyCreate').hidden = !!guestSession;
+            document.body.classList.add('busy');
+            return;
+        }
         const msg = reason === 'suspended'
             ? suspendedText(data)
             : reason === 'unavailable' || reason === 'closed'
@@ -1845,6 +1853,16 @@ function setupWaitingRoom() {
         if (btn.dataset.wait === 'admit-all') socket?.emit('host:admit', { all: true });
         else if (btn.dataset.wait === 'admit') socket?.emit('host:admit', { userId: btn.dataset.uid });
         else if (btn.dataset.wait === 'deny') socket?.emit('host:deny', { userId: btn.dataset.uid });
+    });
+    document.getElementById('busyRetry').addEventListener('click', () => {
+        // hidden again only by an answer: still full means the same screen stays
+        if (socket?.connected) sendJoin();
+        else socket?.connect();
+    });
+    document.getElementById('busyLeave').addEventListener('click', () => {
+        leaving = true;
+        socket?.disconnect();
+        window.location.href = homeUrl();
     });
     document.getElementById('waitLeave').addEventListener('click', () => {
         leaving = true;

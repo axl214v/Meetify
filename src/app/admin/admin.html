@@ -267,6 +267,22 @@
                 </div>
             </header>
 
+            <div class="panel-card">
+                <div class="card-header"><span>Group call limits</span></div>
+                <p class="panel-sub">All Group rooms together, on the one media server. 0 = no limit. <span id="groupLive"></span></p>
+                <div class="settings-grid">
+                    <div class="setting-row">
+                        <label class="setting-label" for="groupPeople">People</label>
+                        <input class="setting-input" type="number" min="0" max="10000" id="groupPeople">
+                    </div>
+                    <div class="setting-row">
+                        <label class="setting-label" for="groupRoomsCap">Rooms</label>
+                        <input class="setting-input" type="number" min="0" max="10000" id="groupRoomsCap">
+                    </div>
+                </div>
+                <button class="btn-refresh" id="groupSaveBtn" onclick="saveGroupLimits()">Save limits</button>
+            </div>
+
             <div class="server-grid">
                 <div class="panel-card server-card">
                     <div class="server-label">Uptime</div>

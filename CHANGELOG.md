@@ -21,6 +21,8 @@ containers as `APP_VERSION` by `make up`.
 - **Data that deletes itself**: a daily cleanup removes rooms, memberships, tickets, feedback and accounts that
   nobody uses, and regular backups older than 30 days. For this it stores only the month of the last use.
   The periods are on **What we keep and for how long** (`/legal/retention.html`, English and Russian).
+- **A cap on Group calls**: all Group rooms together hold at most 40 people in 8 rooms (admin setting). Above
+  that, a person is asked to try again or to use a small room. Running calls are not touched.
 - The host is warned before an unused room is removed and can keep it. "Delete my history now" in the profile.
 
 ### Fixed

@@ -57,6 +57,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadServerStats();
     loadBackupSettings();
     loadBackupHistory();
+    loadRetention();
+    loadGroupLimits();
     startAutoRefresh('overview', loadOverview);
     startAutoRefresh('server', loadServerStats);
 
@@ -149,6 +151,7 @@ function switchTab(tab) {
         loadBackupSettings();
         loadBackupHistory();
         loadRetention();
+        loadGroupLimits();
     }
 
     // Lazy load on first visit
@@ -513,6 +516,37 @@ function confirmToggleRole(id, name, role) {
 }
 
 // ── Server Stats ─────────────────────────────────────────────────────────
+// Loaded when the tab is opened, not with the auto-refresh: that would overwrite what is being typed
+async function loadGroupLimits() {
+    try {
+        const res  = await apiFetch('/api/admin/group-limits');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        document.getElementById('groupPeople').value   = data.people;
+        document.getElementById('groupRoomsCap').value = data.rooms;
+        document.getElementById('groupLive').textContent = `Now: ${data.live.people} people in ${data.live.rooms} rooms.`;
+    } catch (e) {
+        console.error('loadGroupLimits:', e);
+    }
+}
+
+async function saveGroupLimits() {
+    const number = (id) => { const v = document.getElementById(id).value.trim(); return v === '' ? null : Number(v); };
+    try {
+        const res = await apiFetch('/api/admin/group-limits', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ people: number('groupPeople'), rooms: number('groupRoomsCap') }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        toast('Limits saved', 'success');
+        loadGroupLimits();
+    } catch (e) {
+        toast('Could not save: ' + e.message, 'error');
+    }
+}
+
 async function loadServerStats() {
     try {
         const res  = await apiFetch('/api/admin/server');

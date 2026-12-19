@@ -602,5 +602,9 @@ window.__RU = {
  "Log of moderation and admin actions": "Журнал действий модерации и администраторов",
  "Backups": "Резервные копии",
  "{period}. Safety copies made just before the database is restored or merged are replaced by newer ones: the newest five of each kind stay.": "{period}. Страховочные копии, сделанные прямо перед восстановлением или объединением базы, вытесняются новыми: остаются пять самых свежих каждого вида.",
- "The numbers could not be loaded. Please try again later.": "Не удалось загрузить цифры. Попробуйте позже."
+ "The numbers could not be loaded. Please try again later.": "Не удалось загрузить цифры. Попробуйте позже.",
+ "Group calls are full right now": "Групповые звонки сейчас заняты",
+ "Wait a few minutes and try again, or create a small room for up to 8 people.": "Подождите несколько минут и попробуйте снова или создайте маленькую комнату до 8 человек.",
+ "Try again": "Попробовать снова",
+ "Create a small room": "Создать маленькую комнату"
 };
