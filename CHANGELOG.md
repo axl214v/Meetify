@@ -19,6 +19,10 @@ containers as `APP_VERSION` by `make up`.
   room, turn off guests. Nothing happens automatically. Optional mail about new reports, without any content.
 - A public page, **Safety and abuse** (`/legal/safety.html`, English and Russian).
 
+### Fixed
+- A person the host removed or blocked can still report that room for 30 minutes.
+- Backups split large tables into smaller statements, so a backup with report pictures can be restored.
+
 ## [2.2.0-beta] — 2026-11-18
 
 "Get in fast": short links, guests, a lobby, a waiting room, and a page that lets anyone check the code they get.
