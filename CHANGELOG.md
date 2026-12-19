@@ -32,6 +32,10 @@ containers as `APP_VERSION` by `make up`.
 - **Mails in your language**: verification, password reset and the account warning go out in Russian or English
   (`users.locale`, set from the site at sign-up and sign-in).
 
+### Changed
+- The room page's code is split into readable files (`Conf/js/room/`, `styles/room.css`), with no change in
+  behaviour and no inline handlers left on the page.
+
 ### Fixed
 - Automatic error reports no longer include the token of a password-reset or email link.
 - A person the host removed or blocked can still report that room for 30 minutes.

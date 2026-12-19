@@ -7,6 +7,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const roomScripts = () => fs.readdirSync(path.join(__dirname, '..', 'src', 'app', 'Conf', 'js', 'room')).map(f => `src/app/Conf/js/room/${f}`);
 const audit = read('AUDIT.md');
 
 test('every file the tour names exists', () => {
@@ -16,7 +17,7 @@ test('every file the tour names exists', () => {
 });
 
 test('every socket event of the client is in the tour', () => {
-    const code = read('src/app/Conf/js/conf_room.js') + read('src/app/js/notifications.js') + read('src/app/Conf/components/chat.js');
+    const code = roomScripts().map(read).join('\n') + read('src/app/js/notifications.js') + read('src/app/Conf/components/chat.js');
     const events = new Set([...code.matchAll(/(?:(?:socket|sfuSocket)\??\.(?:emit|on|once)\(|sfuSocketAck\()\s*'([^']+)'/g)].map(m => m[1]));
     assert.ok(events.size > 50);
     const builtIn = new Set(['connect', 'connect_error', 'disconnect']);

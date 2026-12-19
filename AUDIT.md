@@ -29,7 +29,11 @@ All requests go to the same origin. The media server is the one exception (`sfu.
 | `src/app/js/resetpass.js`, `src/app/js/resetpass-confirm.js`, `src/app/js/verify-email.js` | email address, the token from the emailed link, a new password |
 | `src/app/Conf/js/conf.js`, `src/app/Conf/js/conf_create.js` | list, create, edit and delete rooms; keep an unused room |
 | `src/app/Conf/js/conf_join.js` | invite code or room number, room password; for a guest also the name |
-| `src/app/Conf/js/conf_room.js` | joining, the signaling events below, chat text |
+| `src/app/Conf/js/room/signaling.js` | joining and the signaling events below |
+| `src/app/Conf/js/room/session.js` | chat text |
+| `src/app/Conf/js/room/actions.js` | host actions, leaving |
+| `src/app/Conf/js/room/sfu.js` | Group calls: the media server connection |
+| `src/app/Conf/js/room/` (the other files) | the rest of the room page; the events it sends are media state, hands, reactions, the recording mark and waiting-room decisions |
 | `src/app/Conf/js/conf_report.js` | a report: only what the reporter ticks and writes |
 | `src/app/profile/profile.js` | name, picture, password, block list, delete history, delete account |
 | `src/app/support/support.js`, `src/app/support/ticket.js` | support tickets |
@@ -64,7 +68,7 @@ Media server events: `sfu:get-rtp-capabilities`, `sfu:create-transport`, `sfu:co
 
 ## Media
 
-- **Small rooms (peer-to-peer):** one `RTCPeerConnection` per other person, in `src/app/Conf/js/conf_room.js`.
+- **Small rooms (peer-to-peer):** one `RTCPeerConnection` per other person, in `src/app/Conf/js/room/p2p.js`.
   Audio and video go directly between browsers. The list of STUN servers comes from the server with
   `room-participants`. Participants can see each other's IP address, as with every direct connection.
 - **Group rooms:** `mediasoup-client` in the same file sends media to the media server, which forwards it.
@@ -92,7 +96,7 @@ Media server events: `sfu:get-rtp-capabilities`, `sfu:create-transport`, `sfu:co
 
 ## Where we would look first
 
-- Everything that puts a name or a message into the page (`innerHTML` in `conf_room.js`, `conf.js`, `admin.js`).
+- Everything that puts a name or a message into the page (`innerHTML` in `Conf/js/room/`, `conf.js`, `admin.js`).
 - What a person can do in a room they should not be in: the invite code, the room password, guests, the lock
   and the waiting room.
 - The token that scripts can read, together with the report-only Content-Security-Policy.
