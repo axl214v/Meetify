@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             } else if (response.status === 400) {
                 const errors = data.errors || [data.message];
-                showNotification(errors.join(' · '), 'error');
+                showNotification(errors.map(e => t(e)).join(' · '), 'error');
             } else {
                 showNotification(t(data.message || 'Failed to create conference'), 'error');
             }

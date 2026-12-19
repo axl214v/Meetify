@@ -42,6 +42,12 @@ containers as `APP_VERSION` by `make up`.
 - Automatic error reports no longer include the token of a password-reset or email link.
 - A person the host removed or blocked can still report that room for 30 minutes.
 - Backups split large tables into smaller statements, so a backup with report pictures can be restored.
+- After a backup merge, the cleanup now really runs. It waits until the merge or restore has finished.
+- The cleanup no longer deletes the account of somebody whose room has people in it right now.
+- A room with an end date still ahead is removed after 12 unused months like any other room, and its
+  host sees the warning before that.
+- In Russian: the "rooms removed from your history" message, form errors when creating a room, and
+  the question before deleting a ticket.
 
 ## [2.2.0-beta] — 2026-11-18
 

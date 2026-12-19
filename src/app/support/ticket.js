@@ -92,7 +92,7 @@ async function loadTicket() {
                 await updateStatus(e.target.value);
             });
             document.getElementById('deleteTicketBtn')?.addEventListener('click', async () => {
-                if (!await showConfirm('Delete this ticket permanently?', 'Delete')) return;
+                if (!await showConfirm(t('Delete this ticket permanently?'), t('Delete'))) return;
                 const r = await fetch(`${API}/api/admin/support/tickets/${ticketId}`, { method: 'DELETE', credentials: 'include' });
                 if (r.ok) location.href = '/admin/admin.html';
             });

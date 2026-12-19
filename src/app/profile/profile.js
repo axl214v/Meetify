@@ -83,7 +83,7 @@ async function deleteHistory() {
         const res = await fetch(`${API_BASE}/api/users/history`, { method: 'DELETE', credentials: 'include' });
         if (!res.ok) throw new Error('Failed');
         const { removed } = await res.json();
-        showToast(removed === 1 ? '1 room removed from your history' : `${removed} rooms removed from your history`, 'success');
+        showToast(tn(removed, '1 room removed from your history', '{n} rooms removed from your history'), 'success');
         await loadStats();
         await loadHistory();
     } catch {

@@ -265,7 +265,7 @@ async function startInstantRoom() {
             window.location.href = `/Conf/pages/conf_room.html?id=${data.conference.id}`;
             return;
         }
-        showNotification(t(data.error || (data.errors && data.errors.join(' · ')) || data.message || 'Could not start a call'), 'error');
+        showNotification(data.errors ? data.errors.map(e => t(e)).join(' · ') : t(data.error || data.message || 'Could not start a call'), 'error');
     } catch (error) {
         console.error('Instant room error:', error);
         showNotification(t('Network error. Please try again.'), 'error');

@@ -43,3 +43,17 @@ test('the generated files are current: i18n/ru.js and ru/index.html', () => {
     assert.match(run('make-i18n.js'), /current/);
     assert.match(run('make-ru.js'), /current/);
 });
+
+test('messages shown to people go through t(): no bare text, no list of server errors joined untranslated', () => {
+    const fs = require('fs');
+    const SCOPE = require('../tools/i18n-check').SCOPE;
+    const bad = [];
+    for (const f of SCOPE.js) {
+        const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', f), 'utf8');
+        src.split('\n').forEach((line, i) => {
+            if (/show(Toast|Notification|Confirm)\(\s*['"`]/.test(line) || /showMsg\(\s*'[\w-]+',\s*['"`]/.test(line) ||
+                /errors\.join\(/.test(line)) bad.push(`${f}:${i + 1}: ${line.trim()}`);
+        });
+    }
+    assert.deepEqual(bad, []);
+});
