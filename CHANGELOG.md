@@ -37,6 +37,8 @@ containers as `APP_VERSION` by `make up`.
   behaviour and no inline handlers left on the page.
 
 ### Fixed
+- Terms of Service said every call is peer-to-peer and passes no server. It now says what is true for Group
+  rooms and for chat.
 - Automatic error reports no longer include the token of a password-reset or email link.
 - A person the host removed or blocked can still report that room for 30 minutes.
 - Backups split large tables into smaller statements, so a backup with report pictures can be restored.

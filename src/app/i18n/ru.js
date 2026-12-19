@@ -1047,7 +1047,6 @@ window.__RU = {
  "Terms of Service — Meetify": "Условия использования — Meetify",
  "The terms for using Meetify video rooms.": "Условия использования видеокомнат Meetify.",
  "Terms of Service": "Условия использования",
- "Last updated: May 2026": "Обновлено: май 2026",
  "By creating an account on Meetify, you agree to these terms. If you do not agree, please do not use the service.": "Создавая аккаунт в Meetify, вы соглашаетесь с этими условиями. Если вы не согласны, не пользуйтесь сервисом.",
  "The service": "Сервис",
  "Meetify is a free video conferencing platform operated by an independent developer. It is provided <strong>as-is</strong>, with no warranty of any kind — express or implied.": "Meetify — бесплатная платформа видеоконференций, которую ведёт независимый разработчик. Она предоставляется <strong>как есть</strong>, без каких-либо гарантий, явных или подразумеваемых.",
@@ -1058,7 +1057,6 @@ window.__RU = {
  "You must not use Meetify to conduct illegal activity, harass or harm others, distribute malicious content, or circumvent the platform's technical protections.": "Нельзя использовать Meetify для незаконной деятельности, травли и причинения вреда другим, распространения вредоносного содержимого или обхода технической защиты платформы.",
  "We reserve the right to suspend or terminate accounts that violate these terms, without prior notice.": "Мы вправе приостановить или удалить аккаунты, нарушающие эти условия, без предварительного уведомления.",
  "Content and calls": "Содержимое и звонки",
- "Meetify does <strong>not</strong> record or store the content of your video calls or chat messages. Calls are peer-to-peer and do not pass through our servers. A participant may record the call on their own device when the host allows it; everyone in the room sees a REC mark while that happens, and you must have the consent of the people you record. You are solely responsible for any content you share or record during a session.": "Meetify <strong>не</strong> записывает и не хранит содержимое ваших видеозвонков и сообщений чата. Звонки идут напрямую между участниками (peer-to-peer) и не проходят через наши серверы. Участник может записать звонок на своём устройстве, если хозяин это разрешил; всё это время все в комнате видят отметку REC, и вы обязаны получить согласие тех, кого записываете. Вы единолично отвечаете за всё, чем делитесь и что записываете во время сессии.",
  "Availability": "Доступность",
  "We aim to keep Meetify available but make <strong>no uptime guarantees</strong>. The service may be interrupted for maintenance or other reasons without notice. We are not liable for any loss caused by downtime.": "Мы стараемся, чтобы Meetify был доступен, но <strong>не гарантируем бесперебойной работы</strong>. Сервис может прерываться на технические работы и по другим причинам без предупреждения. Мы не отвечаем за убытки из-за простоя.",
  "Limitation of liability": "Ограничение ответственности",
@@ -1072,5 +1070,6 @@ window.__RU = {
   "{n} человек",
   "{n} человека",
   "{n} человек"
- ]
+ ],
+ "Meetify does <strong>not</strong> record your calls and does not store their audio, video or chat. In Private rooms audio and video go directly between participants (peer-to-peer) and do not pass through our servers. In Group rooms they pass through our media server on the way to the others and are not stored. Chat messages are passed on by our server and are not kept, except the lines a person chooses to attach to a report. A participant may record the call on their own device when the host allows it; everyone in the room sees a REC mark while that happens, and you must have the consent of the people you record. You are solely responsible for any content you share or record during a session.": "Meetify <strong>не</strong> записывает ваши звонки и не хранит их звук, видео и чат. В личных комнатах звук и видео идут напрямую между участниками (peer-to-peer) и не проходят через наши серверы. В групповых комнатах они проходят через наш медиасервер по пути к остальным и не сохраняются. Сообщения чата наш сервер передаёт дальше и не хранит, кроме строк, которые человек сам прикладывает к жалобе. Участник может записать звонок на своём устройстве, если хозяин это разрешил; всё это время все в комнате видят отметку REC, и вы обязаны получить согласие тех, кого записываете. Вы единолично отвечаете за всё, чем делитесь и что записываете во время сессии."
 };
