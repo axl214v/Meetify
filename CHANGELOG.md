@@ -11,6 +11,10 @@ containers as `APP_VERSION` by `make up`.
 
 ## [Unreleased]
 
+## [2.3.0-beta] — 2026-12-21
+
+"Ready for strangers": report and block, data that deletes itself, a cap on Group calls, a tour for reviewers, and Russian on every public page.
+
 ### Added
 - **Report a person or a room** from inside the call, also as a guest. The report holds only what you choose to
   send (category, text, and if you wish the last chat lines and one picture). Deleted after 90 days. No IPs.
@@ -411,7 +415,10 @@ Baseline release (pre-changelog). Summarized from history.
   timestamps), public/private conferences, participant tracking.
 - Admin panel, avatar upload, and client-side error logging to `/api/logs`.
 
-[Unreleased]: https://github.com/axl214v/Meetify/compare/v2.0.0-beta...HEAD
+[Unreleased]: https://github.com/axl214v/Meetify/compare/v2.3.0-beta...HEAD
+[2.3.0-beta]: https://github.com/axl214v/Meetify/compare/v2.2.0-beta...v2.3.0-beta
+[2.2.0-beta]: https://github.com/axl214v/Meetify/compare/v2.1.0-beta...v2.2.0-beta
+[2.1.0-beta]: https://github.com/axl214v/Meetify/compare/v2.0.0-beta...v2.1.0-beta
 [2.0.0-beta]: https://github.com/axl214v/Meetify/compare/v1.5.0-beta...v2.0.0-beta
 [1.5.0-beta]: https://github.com/axl214v/Meetify/compare/v1.4.0-beta...v1.5.0-beta
 [1.4.0-beta]: https://github.com/axl214v/Meetify/compare/v1.3.0-beta...v1.4.0-beta
